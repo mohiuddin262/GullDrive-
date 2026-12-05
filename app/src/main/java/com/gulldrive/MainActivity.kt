@@ -1,5 +1,5 @@
 
-package com.gulldrive.customer
+package com.gulldrive
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -174,9 +174,7 @@ fun GullLogo() {
 }
 
 @Composable
-fun LoginScreen(
-    onContinue: () -> Unit
-) {
+fun LoginScreen(onContinue: () -> Unit) {
     var phone by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
 
