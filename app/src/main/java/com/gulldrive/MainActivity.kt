@@ -24,10 +24,7 @@ private val GullPurple = Color(0xFF684BA0)
 private val GullBackground = Color(0xFFFFFBFF)
 
 enum class AppScreen {
-    MODE,
-    CUSTOMER,
-    RIDER,
-    SERVICE
+    LOGIN, MODE, CUSTOMER, RIDER, SERVICE, BOOKING
 }
 
 class MainActivity : ComponentActivity() {
@@ -42,22 +39,26 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun GullDriveApp() {
+
     var currentScreen by remember {
-        mutableStateOf(AppScreen.MODE)
+        mutableStateOf(AppScreen.LOGIN)
     }
 
-    var selectedService by remember {
-        mutableStateOf("")
-    }
+    var selectedService by remember { mutableStateOf("") }
+    var selectedVehicle by remember { mutableStateOf("Bike") }
+    var selectedFare by remember { mutableStateOf("Fixed Fare") }
 
-    BackHandler(
-        enabled = currentScreen != AppScreen.MODE
-    ) {
+    var pickup by remember { mutableStateOf("") }
+    var destination by remember { mutableStateOf("") }
+
+    BackHandler(enabled = currentScreen != AppScreen.LOGIN) {
         currentScreen = when (currentScreen) {
-            AppScreen.SERVICE -> AppScreen.CUSTOMER
+            AppScreen.MODE -> AppScreen.LOGIN
             AppScreen.CUSTOMER,
             AppScreen.RIDER -> AppScreen.MODE
-            AppScreen.MODE -> AppScreen.MODE
+            AppScreen.SERVICE -> AppScreen.CUSTOMER
+            AppScreen.BOOKING -> AppScreen.SERVICE
+            AppScreen.LOGIN -> AppScreen.LOGIN
         }
     }
 
@@ -74,6 +75,12 @@ fun GullDriveApp() {
         ) {
             when (currentScreen) {
 
+                AppScreen.LOGIN -> {
+                    LoginScreen {
+                        currentScreen = AppScreen.MODE
+                    }
+                }
+
                 AppScreen.MODE -> {
                     MainModeScreen(
                         onCustomer = {
@@ -87,8 +94,8 @@ fun GullDriveApp() {
 
                 AppScreen.CUSTOMER -> {
                     CustomerScreen(
-                        onServiceSelected = { service ->
-                            selectedService = service
+                        onServiceSelected = {
+                            selectedService = it
                             currentScreen = AppScreen.SERVICE
                         },
                         onBack = {
@@ -98,23 +105,156 @@ fun GullDriveApp() {
                 }
 
                 AppScreen.RIDER -> {
-                    RiderScreen(
-                        onBack = {
-                            currentScreen = AppScreen.MODE
-                        }
-                    )
+                    RiderScreen {
+                        currentScreen = AppScreen.MODE
+                    }
                 }
 
                 AppScreen.SERVICE -> {
                     ServiceScreen(
                         service = selectedService,
+                        vehicle = selectedVehicle,
+                        onVehicleChange = {
+                            selectedVehicle = it
+                        },
+                        fare = selectedFare,
+                        onFareChange = {
+                            selectedFare = it
+                        },
+                        pickup = pickup,
+                        onPickupChange = {
+                            pickup = it
+                        },
+                        destination = destination,
+                        onDestinationChange = {
+                            destination = it
+                        },
+                        onContinue = {
+                            currentScreen = AppScreen.BOOKING
+                        },
                         onBack = {
                             currentScreen = AppScreen.CUSTOMER
                         }
                     )
                 }
+
+                AppScreen.BOOKING -> {
+                    BookingScreen(
+                        service = selectedService,
+                        pickup = pickup,
+                        destination = destination,
+                        vehicle = selectedVehicle,
+                        fare = selectedFare,
+                        onBack = {
+                            currentScreen = AppScreen.SERVICE
+                        }
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+fun GullLogo() {
+    Surface(
+        shape = RoundedCornerShape(100.dp),
+        color = GullPurple,
+        modifier = Modifier.size(115.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = "G",
+                fontSize = 70.sp,
+                color = Color.White,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+fun LoginScreen(
+    onContinue: () -> Unit
+) {
+    var phone by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        GullLogo()
+
+        Spacer(modifier = Modifier.height(22.dp))
+
+        Text(
+            text = "GullDrive",
+            fontSize = 40.sp,
+            fontWeight = FontWeight.Bold,
+            color = GullPurple
+        )
+
+        Text(
+            text = "Your Journey, Our Responsibility",
+            fontSize = 16.sp,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(45.dp))
+
+        Text(
+            text = "Login / Register",
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        OutlinedTextField(
+            value = phone,
+            onValueChange = {
+                phone = it.filter { c -> c.isDigit() }.take(11)
+                message = ""
+            },
+            label = { Text("Mobile Number") },
+            placeholder = { Text("03XXXXXXXXX") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+
+        Spacer(modifier = Modifier.height(25.dp))
+
+        PurpleButton(
+            text = "Continue",
+            onClick = {
+                if (phone.length == 11 && phone.startsWith("03")) {
+                    onContinue()
+                } else {
+                    message = "Please enter a valid mobile number."
+                }
+            }
+        )
+
+        if (message.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(15.dp))
+            Text(message, color = Color.Red)
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Text(
+            text = "OTP verification will be connected with the backend.",
+            fontSize = 13.sp,
+            color = Color.Gray,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -128,26 +268,13 @@ fun MainModeScreen(
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp),
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Surface(
-            shape = RoundedCornerShape(100.dp),
-            color = GullPurple,
-            modifier = Modifier.size(130.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = "G",
-                    fontSize = 76.sp,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
+        GullLogo()
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(25.dp))
 
         Text(
             text = "GullDrive",
@@ -160,24 +287,17 @@ fun MainModeScreen(
 
         Text(
             text = "Your Journey, Our Responsibility",
-            fontSize = 17.sp,
-            textAlign = TextAlign.Center,
-            color = Color.DarkGray
+            fontSize = 16.sp,
+            textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(75.dp))
+        Spacer(modifier = Modifier.height(65.dp))
 
-        PurpleButton(
-            text = "Customer Mode",
-            onClick = onCustomer
-        )
+        PurpleButton("Customer Mode", onCustomer)
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        PurpleButton(
-            text = "Rider Mode",
-            onClick = onRider
-        )
+        PurpleButton("Rider Mode", onRider)
     }
 }
 
@@ -192,135 +312,115 @@ fun CustomerScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
-            .padding(top = 45.dp, bottom = 24.dp),
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "GullDrive",
+            "GullDrive",
             fontSize = 38.sp,
             color = GullPurple,
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(25.dp))
 
         Text(
-            text = "Welcome, Customer!",
+            "Welcome, Customer!",
             fontSize = 27.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(15.dp))
 
-        Text(
-            text = "Choose your service",
-            fontSize = 21.sp,
-            color = Color.DarkGray
-        )
-
-        Spacer(modifier = Modifier.height(65.dp))
-
-        ServiceCard(
-            title = "Passenger Ride",
-            onClick = { onServiceSelected("Passenger Ride") }
-        )
-
-        ServiceCard(
-            title = "Parcel Delivery",
-            onClick = { onServiceSelected("Parcel Delivery") }
-        )
-
-        ServiceCard(
-            title = "Food Delivery",
-            onClick = { onServiceSelected("Food Delivery") }
-        )
-
-        ServiceCard(
-            title = "Grocery Delivery",
-            onClick = { onServiceSelected("Grocery Delivery") }
-        )
+        Text("Choose Your Service", fontSize = 21.sp)
 
         Spacer(modifier = Modifier.height(35.dp))
 
-        PurpleButton(
-            text = "Back to Main Screen",
-            onClick = onBack
-        )
+        ServiceCard("Passenger Ride") {
+            onServiceSelected("Passenger Ride")
+        }
+
+        ServiceCard("Parcel Delivery") {
+            onServiceSelected("Parcel Delivery")
+        }
+
+        ServiceCard("Food Delivery") {
+            onServiceSelected("Food Delivery")
+        }
+
+        ServiceCard("Grocery Delivery") {
+            onServiceSelected("Grocery Delivery")
+        }
+
+        Spacer(modifier = Modifier.height(25.dp))
+
+        PurpleButton("Back to Main Screen", onBack)
     }
 }
 
 @Composable
-fun RiderScreen(
-    onBack: () -> Unit
-) {
+fun RiderScreen(onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
-            .padding(top = 40.dp, bottom = 30.dp),
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Spacer(modifier = Modifier.weight(1f))
+        GullLogo()
+
+        Spacer(modifier = Modifier.height(25.dp))
 
         Text(
-            text = "GullDrive",
-            fontSize = 40.sp,
-            fontWeight = FontWeight.Bold,
-            color = GullPurple
+            "Rider Mode",
+            fontSize = 32.sp,
+            color = GullPurple,
+            fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(55.dp))
+        Spacer(modifier = Modifier.height(25.dp))
 
         Text(
-            text = "Welcome, Rider!",
-            fontSize = 29.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            "Welcome, Rider!",
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "Your Rider Mode is selected.",
-            fontSize = 20.sp,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        Text(
-            text = "Rider registration, document verification and trip management will be available here.",
+            "Rider registration, CNIC verification, driving licence verification and face verification will be connected here.",
             fontSize = 17.sp,
-            color = Color.DarkGray,
             textAlign = TextAlign.Center,
             lineHeight = 27.sp
         )
 
-        Spacer(modifier = Modifier.height(65.dp))
+        Spacer(modifier = Modifier.height(40.dp))
 
-        PurpleButton(
-            text = "Back to Main Screen",
-            onClick = onBack
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
+        PurpleButton("Back to Main Screen", onBack)
     }
 }
 
 @Composable
 fun ServiceScreen(
     service: String,
+    vehicle: String,
+    onVehicleChange: (String) -> Unit,
+    fare: String,
+    onFareChange: (String) -> Unit,
+    pickup: String,
+    onPickupChange: (String) -> Unit,
+    destination: String,
+    onDestinationChange: (String) -> Unit,
+    onContinue: () -> Unit,
     onBack: () -> Unit
 ) {
-    var pickup by remember { mutableStateOf("") }
-    var destination by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
+
+    val isRide = service == "Passenger Ride"
 
     Column(
         modifier = Modifier
@@ -332,27 +432,27 @@ fun ServiceScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "GullDrive",
+            "GullDrive",
             fontSize = 36.sp,
             color = GullPurple,
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(35.dp))
+        Spacer(modifier = Modifier.height(25.dp))
 
         Text(
-            text = service,
+            service,
             fontSize = 27.sp,
             fontWeight = FontWeight.Bold,
             color = GullPurple,
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(35.dp))
+        Spacer(modifier = Modifier.height(25.dp))
 
         OutlinedTextField(
             value = pickup,
-            onValueChange = { pickup = it },
+            onValueChange = onPickupChange,
             label = { Text("Pickup Location") },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
@@ -363,44 +463,177 @@ fun ServiceScreen(
 
         OutlinedTextField(
             value = destination,
-            onValueChange = { destination = it },
+            onValueChange = onDestinationChange,
             label = { Text("Destination / Delivery Address") },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
             singleLine = true
         )
 
+        if (isRide) {
+            Spacer(modifier = Modifier.height(28.dp))
+
+            Text(
+                "Select Vehicle",
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            listOf("Bike", "Car", "Rickshaw", "Van").forEach {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onVehicleChange(it) }
+                        .padding(vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = vehicle == it,
+                        onClick = { onVehicleChange(it) }
+                    )
+                    Text(it, fontSize = 17.sp)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(
+                "Select Fare Option",
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            listOf("Fixed Fare", "Negotiate Fare").forEach {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onFareChange(it) }
+                        .padding(vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = fare == it,
+                        onClick = { onFareChange(it) }
+                    )
+                    Text(it, fontSize = 17.sp)
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(30.dp))
 
         PurpleButton(
-            text = "Continue",
+            "Continue",
             onClick = {
-                message = if (
-                    pickup.isBlank() || destination.isBlank()
-                ) {
-                    "Please enter both locations."
+                if (pickup.isBlank() || destination.isBlank()) {
+                    message = "Please enter both locations."
                 } else {
-                    "Details entered successfully. Booking system will be connected next."
+                    message = ""
+                    onContinue()
                 }
             }
         )
 
         if (message.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(15.dp))
             Text(
-                text = message,
-                color = GullPurple,
-                textAlign = TextAlign.Center,
-                fontSize = 16.sp
+                message,
+                color = Color.Red,
+                textAlign = TextAlign.Center
             )
         }
 
-        Spacer(modifier = Modifier.height(35.dp))
+        Spacer(modifier = Modifier.height(25.dp))
 
-        PurpleButton(
-            text = "Back to Services",
-            onClick = onBack
+        PurpleButton("Back to Services", onBack)
+    }
+}
+
+@Composable
+fun BookingScreen(
+    service: String,
+    pickup: String,
+    destination: String,
+    vehicle: String,
+    fare: String,
+    onBack: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        GullLogo()
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Text(
+            "Booking Details",
+            fontSize = 29.sp,
+            fontWeight = FontWeight.Bold,
+            color = GullPurple
         )
+
+        Spacer(modifier = Modifier.height(30.dp))
+
+        BookingDetail("Service", service)
+        BookingDetail("Pickup", pickup)
+        BookingDetail("Destination", destination)
+
+        if (service == "Passenger Ride") {
+            BookingDetail("Vehicle", vehicle)
+            BookingDetail("Fare Option", fare)
+        }
+
+        Spacer(modifier = Modifier.height(30.dp))
+
+        Text(
+            "Your details are ready. Actual booking and rider matching will be connected with the backend.",
+            fontSize = 16.sp,
+            textAlign = TextAlign.Center,
+            lineHeight = 25.sp
+        )
+
+        Spacer(modifier = Modifier.height(30.dp))
+
+        PurpleButton("Back to Edit Details", onBack)
+    }
+}
+
+@Composable
+fun BookingDetail(
+    label: String,
+    value: String
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
+        shape = RoundedCornerShape(15.dp)
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Text(
+                label,
+                fontSize = 14.sp,
+                color = Color.Gray
+            )
+
+            Spacer(modifier = Modifier.height(5.dp))
+
+            Text(
+                value,
+                fontSize = 18.sp,
+                color = GullPurple,
+                fontWeight = FontWeight.Bold
+            )
+        }
     }
 }
 
@@ -412,7 +645,7 @@ fun ServiceCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 20.dp)
+            .padding(bottom = 18.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
@@ -425,13 +658,13 @@ fun ServiceCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(105.dp)
+                .height(95.dp)
                 .padding(horizontal = 25.dp),
             contentAlignment = Alignment.CenterStart
         ) {
             Text(
-                text = title,
-                fontSize = 22.sp,
+                title,
+                fontSize = 21.sp,
                 color = GullPurple,
                 fontWeight = FontWeight.Medium
             )
@@ -448,7 +681,7 @@ fun PurpleButton(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(70.dp),
+            .height(65.dp),
         shape = RoundedCornerShape(50.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = GullPurple,
@@ -456,7 +689,7 @@ fun PurpleButton(
         )
     ) {
         Text(
-            text = text,
+            text,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
