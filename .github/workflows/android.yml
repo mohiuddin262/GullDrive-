@@ -1,4 +1,3 @@
-
 name: GullDrive Android Build
 
 on:
@@ -25,21 +24,17 @@ jobs:
         with:
           packages: platform-tools
           accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
 
-      - name: Verify Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          sdkmanager --version
-
-      - name: Setup Gradle
+      - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
 
-      - name: Grant Execute Permission
-        run: chmod +x gradlew
+      - name: Verify Gradle
+        run: gradle --version
 
       - name: Build GullDrive APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
