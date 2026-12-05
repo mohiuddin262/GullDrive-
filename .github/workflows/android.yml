@@ -3,7 +3,7 @@ name: GullDrive Android Build
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
@@ -18,17 +18,19 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          cmdline-tools-version: 12266719
+          packages: platform-tools
           accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
-      - name: Accept All Android SDK Licenses
+      - name: Verify Android SDK
         run: |
-          yes | sdkmanager --licenses
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          sdkmanager --version
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -37,10 +39,11 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build GullDrive APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: GullDrive-APK
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
