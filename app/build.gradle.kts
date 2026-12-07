@@ -51,6 +51,9 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.4.2")
     implementation("androidx.camera:camera-view:1.4.2")
 
+    // Guava required by CameraX
+    implementation("com.google.guava:guava:33.3.1-android")
+
     // ML Kit Face Detection
     implementation("com.google.mlkit:face-detection:16.1.7")
 
