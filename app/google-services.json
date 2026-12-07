@@ -12,7 +12,20 @@
           "package_name": "com.gulldrive"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1020865725879-cvj5m1466d8isrttbh2fags7i0u4ler9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gulldrive",
+            "certificate_hash": "54faba5184ed5fc488b5193a73c59c46e7574371"
+          }
+        },
+        {
+          "client_id": "1020865725879-19a2hcvqgftu3g7a4f3vsblm2l3eg0kf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBmrnz_7XaVziWrUBdKQdndVN4bQTERc_E"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1020865725879-19a2hcvqgftu3g7a4f3vsblm2l3eg0kf.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
