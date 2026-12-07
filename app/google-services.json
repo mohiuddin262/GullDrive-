@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1020865725879",
+    "project_id": "gulldrive-58400",
+    "storage_bucket": "gulldrive-58400.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1020865725879:android:5a6f70e993b9b4f9889432",
+        "android_client_info": {
+          "package_name": "com.gulldrive"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBmrnz_7XaVziWrUBdKQdndVN4bQTERc_E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
