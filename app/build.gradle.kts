@@ -58,15 +58,12 @@ dependencies {
 
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
-
-    // Phone OTP Authentication
     implementation("com.google.firebase:firebase-auth")
-
-    // Rider Registration Database
     implementation("com.google.firebase:firebase-firestore")
-
-    // CNIC and License Image Upload
     implementation("com.google.firebase:firebase-storage")
+
+    // Fingerprint / Biometric Authentication
+    implementation("androidx.biometric:biometric:1.2.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
