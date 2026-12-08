@@ -5,14 +5,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GullDrive Admin Dashboard</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f3f6fa;
       color: #172033;
     }
+
     header {
       background: #102b50;
       color: white;
@@ -21,40 +24,50 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
     }
+
     header h1 { margin: 0; font-size: 23px; }
     header span { color: #b8d8ff; font-size: 13px; }
-    .container { padding: 20px; max-width: 1200px; margin: auto; }
-    .notice {
-      background: #fff4d6;
-      border: 1px solid #f0d58b;
-      padding: 12px;
-      border-radius: 9px;
-      margin-bottom: 18px;
-      font-size: 13px;
+
+    .container {
+      padding: 20px;
+      max-width: 1200px;
+      margin: auto;
     }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 14px;
-    }
-    .card, .panel {
-      background: white;
-      padding: 18px;
-      border-radius: 12px;
-      box-shadow: 0 2px 9px #14233a12;
-    }
-    .card p { color: #667085; margin: 0 0 10px; }
-    .card h2 { margin: 0; color: #102b50; font-size: 27px; }
-    .panel { margin-top: 20px; }
-    .panel h2 { margin-top: 0; font-size: 19px; }
-    .tabs {
+
+    .login-wrapper {
+      min-height: 85vh;
       display: flex;
-      gap: 9px;
-      flex-wrap: wrap;
-      margin: 18px 0;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
     }
+
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      background: white;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 3px 18px #14233a18;
+    }
+
+    .login-box h2 {
+      color: #102b50;
+      margin-top: 0;
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0 15px;
+      border: 1px solid #ccd5e0;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+
     button {
       border: 0;
       padding: 11px 15px;
@@ -64,9 +77,84 @@
       color: #102b50;
       font-weight: bold;
     }
-    button.active, .primary { background: #1769c2; color: white; }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .primary, button.active {
+      background: #1769c2;
+      color: white;
+    }
+
+    .login-button {
+      width: 100%;
+      padding: 14px;
+    }
+
+    .logout {
+      background: #d94343;
+      color: white;
+      margin-left: 10px;
+    }
+
+    .notice {
+      background: #fff4d6;
+      border: 1px solid #f0d58b;
+      padding: 12px;
+      border-radius: 9px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .message {
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      display: none;
+      overflow-wrap: anywhere;
+    }
+
+    .error {
+      background: #ffe5e5;
+      color: #a40000;
+    }
+
+    .success {
+      background: #e1f7e9;
+      color: #146b32;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .card, .panel {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 9px #14233a12;
+    }
+
+    .card p { color: #667085; margin: 0 0 10px; }
+    .card h2 { margin: 0; color: #102b50; font-size: 27px; }
+    .panel { margin-top: 20px; }
+    .panel h2 { margin-top: 0; font-size: 19px; }
+
+    .tabs {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+
     .section { display: none; }
     .section.active { display: block; }
+
     .empty {
       padding: 22px;
       background: #f7f9fc;
@@ -74,6 +162,7 @@
       color: #667085;
       text-align: center;
     }
+
     .status {
       display: inline-block;
       background: #fff0d1;
@@ -82,121 +171,327 @@
       border-radius: 20px;
       font-size: 12px;
     }
+
+    .hidden { display: none !important; }
+
     footer {
       text-align: center;
       padding: 25px;
       color: #667085;
       font-size: 12px;
     }
+
     @media(max-width: 500px) {
       .container { padding: 13px; }
       header h1 { font-size: 20px; }
     }
   </style>
 </head>
+
 <body>
 
-<header>
-  <div>
-    <h1>GullDrive Admin</h1>
-    <span>Management Dashboard</span>
-  </div>
-  <span>Rawalpindi & Islamabad</span>
-</header>
+  <!-- ADMIN LOGIN -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-box">
+      <h2>GullDrive Admin</h2>
+      <p style="text-align:center;color:#667085;">
+        Secure Administrator Login
+      </p>
 
-<main class="container">
-  <div class="notice">
-    <strong>Development Preview:</strong>
-    Firebase connection and secure admin login are not active yet.
-    This page currently displays sample dashboard figures only.
-  </div>
+      <form id="loginForm">
+        <label>Email Address</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Admin email"
+          autocomplete="username"
+          required
+        >
 
-  <div class="stats">
-    <div class="card">
-      <p>Total Riders</p>
-      <h2>—</h2>
-    </div>
-    <div class="card">
-      <p>Pending Approvals</p>
-      <h2>—</h2>
-    </div>
-    <div class="card">
-      <p>Total Customers</p>
-      <h2>—</h2>
-    </div>
-    <div class="card">
-      <p>Today's Rides</p>
-      <h2>—</h2>
-    </div>
-  </div>
+        <label>Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Admin password"
+          autocomplete="current-password"
+          required
+        >
 
-  <div class="tabs">
-    <button class="active" onclick="showSection('overview', this)">Overview</button>
-    <button onclick="showSection('riders', this)">Rider Approval</button>
-    <button onclick="showSection('face', this)">Face Verification</button>
-    <button onclick="showSection('documents', this)">Documents</button>
-    <button onclick="showSection('merchants', this)">Merchants</button>
-    <button onclick="showSection('payments', this)">Payments</button>
+        <button type="submit" id="loginButton"
+          class="primary login-button">
+          Login
+        </button>
+      </form>
+
+      <div id="loginMessage" class="message error"></div>
+    </div>
   </div>
 
-  <section id="overview" class="section active">
-    <div class="panel">
-      <h2>Welcome to GullDrive</h2>
-      <p>Yahan se GullDrive ke riders, customers, merchants, rides aur payments manage karne ka system banaya jayega.</p>
-      <p><span class="status">Firebase connection pending</span></p>
-    </div>
-  </section>
+  <!-- DASHBOARD -->
+  <div id="dashboardScreen" class="hidden">
 
-  <section id="riders" class="section">
-    <div class="panel">
-      <h2>Rider Approval</h2>
-      <div class="empty">Abhi rider records load nahi ho rahe. Firebase connect hone ke baad pending rider applications yahan dikhengi.</div>
-    </div>
-  </section>
+    <header>
+      <div>
+        <h1>GullDrive Admin</h1>
+        <span>Management Dashboard</span>
+      </div>
 
-  <section id="face" class="section">
-    <div class="panel">
-      <h2>Face Verification Review</h2>
-      <div class="empty">Pending face verification requests Firebase connection ke baad yahan dikhengi. Authorized admin hi verification review kar sakega.</div>
-    </div>
-  </section>
+      <div>
+        <span>Rawalpindi & Islamabad</span>
+        <button id="logoutButton" class="logout">Logout</button>
+      </div>
+    </header>
 
-  <section id="documents" class="section">
-    <div class="panel">
-      <h2>CNIC & Driving Licence</h2>
-      <div class="empty">CNIC front/back aur driving licence front/back review system yahan add hoga.</div>
-    </div>
-  </section>
+    <main class="container">
 
-  <section id="merchants" class="section">
-    <div class="panel">
-      <h2>Merchant Management</h2>
-      <div class="empty">Restaurant aur grocery store applications yahan manage hongi.</div>
-    </div>
-  </section>
+      <div class="notice">
+        <strong>Admin Access:</strong>
+        You are logged in with an authorized administrator account.
+        Dashboard data modules still require Firestore integration.
+      </div>
 
-  <section id="payments" class="section">
-    <div class="panel">
-      <h2>Payments & Settlements</h2>
-      <div class="empty">Online payments, cash reconciliation aur daily merchant settlements ka system yahan add hoga.</div>
-    </div>
-  </section>
-</main>
+      <div class="stats">
+        <div class="card">
+          <p>Total Riders</p>
+          <h2>—</h2>
+        </div>
+        <div class="card">
+          <p>Pending Approvals</p>
+          <h2>—</h2>
+        </div>
+        <div class="card">
+          <p>Total Customers</p>
+          <h2>—</h2>
+        </div>
+        <div class="card">
+          <p>Today's Rides</p>
+          <h2>—</h2>
+        </div>
+      </div>
 
-<footer>GullDrive © 2026 | Admin Dashboard</footer>
+      <div class="tabs">
+        <button class="active" data-section="overview">Overview</button>
+        <button data-section="riders">Rider Approval</button>
+        <button data-section="face">Face Verification</button>
+        <button data-section="documents">Documents</button>
+        <button data-section="merchants">Merchants</button>
+        <button data-section="payments">Payments</button>
+      </div>
 
-<script>
-  function showSection(id, button) {
-    document.querySelectorAll('.section').forEach(section => {
-      section.classList.remove('active');
+      <section id="overview" class="section active">
+        <div class="panel">
+          <h2>Welcome to GullDrive</h2>
+          <p>Manage GullDrive operations from this dashboard.</p>
+          <p><span class="status">Firebase connected after login</span></p>
+        </div>
+      </section>
+
+      <section id="riders" class="section">
+        <div class="panel">
+          <h2>Rider Approval</h2>
+          <div class="empty">
+            Rider applications will appear here after the rider
+            collection is connected to Firestore.
+          </div>
+        </div>
+      </section>
+
+      <section id="face" class="section">
+        <div class="panel">
+          <h2>Face Verification Review</h2>
+          <div class="empty">
+            Face verification review will be connected to the
+            verification records and secure image storage.
+          </div>
+        </div>
+      </section>
+
+      <section id="documents" class="section">
+        <div class="panel">
+          <h2>CNIC & Driving Licence</h2>
+          <div class="empty">
+            CNIC front/back and driving licence front/back
+            review will be connected to Firebase Storage.
+          </div>
+        </div>
+      </section>
+
+      <section id="merchants" class="section">
+        <div class="panel">
+          <h2>Merchant Management</h2>
+          <div class="empty">
+            Restaurant and grocery store applications will
+            appear here after Firestore integration.
+          </div>
+        </div>
+      </section>
+
+      <section id="payments" class="section">
+        <div class="panel">
+          <h2>Payments & Settlements</h2>
+          <div class="empty">
+            Online payments, cash reconciliation and daily
+            merchant settlements require payment integration.
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>GullDrive © 2026 | Admin Dashboard</footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    // GULLDRIVE FIREBASE CONFIGURATION
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcf5j3ndRazKbC0dTHnwaQx8tUBzAOnSs",
+      authDomain: "gulldrive-58400.firebaseapp.com",
+      projectId: "gulldrive-58400",
+      storageBucket: "gulldrive-58400.firebasestorage.app",
+      messagingSenderId: "1020865725879",
+      appId: "1:1020865725879:web:31445061466257a1889432",
+      measurementId: "G-CMEV1Z1Y38"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginScreen = document.getElementById("loginScreen");
+    const dashboardScreen = document.getElementById("dashboardScreen");
+    const loginForm = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+    const loginMessage = document.getElementById("loginMessage");
+
+    function showMessage(message, type = "error") {
+      loginMessage.textContent = message;
+      loginMessage.className = "message " + type;
+      loginMessage.style.display = "block";
+    }
+
+    function hideMessage() {
+      loginMessage.style.display = "none";
+    }
+
+    function showLogin() {
+      loginScreen.classList.remove("hidden");
+      dashboardScreen.classList.add("hidden");
+    }
+
+    function showDashboard() {
+      loginScreen.classList.add("hidden");
+      dashboardScreen.classList.remove("hidden");
+    }
+
+    async function verifyAdmin(user) {
+      const adminRef = doc(db, "admins", user.uid);
+      const adminSnapshot = await getDoc(adminRef);
+
+      if (!adminSnapshot.exists()) {
+        return false;
+      }
+
+      const adminData = adminSnapshot.data();
+      return adminData.active === true;
+    }
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      hideMessage();
+      loginButton.disabled = true;
+      loginButton.textContent = "Checking...";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        const result = await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        const allowed = await verifyAdmin(result.user);
+
+        if (!allowed) {
+          await signOut(auth);
+          showMessage(
+            "Access denied. This account is not an authorized GullDrive admin."
+          );
+        }
+      } catch (error) {
+        console.error("Login error:", error);
+        showMessage("Login failed: " + error.message);
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+      }
     });
-    document.querySelectorAll('.tabs button').forEach(btn => {
-      btn.classList.remove('active');
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        showLogin();
+        return;
+      }
+
+      try {
+        const allowed = await verifyAdmin(user);
+
+        if (allowed) {
+          showDashboard();
+        } else {
+          await signOut(auth);
+          showLogin();
+          showMessage("Admin permission not found or inactive.");
+        }
+      } catch (error) {
+        console.error("Admin verification error:", error);
+        await signOut(auth);
+        showLogin();
+        showMessage(
+          "Could not verify admin access. Check Firestore setup and rules."
+        );
+      }
     });
-    document.getElementById(id).classList.add('active');
-    button.classList.add('active');
-  }
-</script>
+
+    document.getElementById("logoutButton")
+      .addEventListener("click", async () => {
+        await signOut(auth);
+      });
+
+    document.querySelectorAll(".tabs button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const sectionId = button.dataset.section;
+
+        document.querySelectorAll(".section").forEach((section) => {
+          section.classList.remove("active");
+        });
+
+        document.querySelectorAll(".tabs button").forEach((tab) => {
+          tab.classList.remove("active");
+        });
+
+        document.getElementById(sectionId).classList.add("active");
+        button.classList.add("active");
+      });
+    });
+  </script>
 
 </body>
 </html>
