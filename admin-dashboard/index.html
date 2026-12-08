@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GullDrive Admin Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fa;
+      color: #172033;
+    }
+    header {
+      background: #102b50;
+      color: white;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 23px; }
+    header span { color: #b8d8ff; font-size: 13px; }
+    .container { padding: 20px; max-width: 1200px; margin: auto; }
+    .notice {
+      background: #fff4d6;
+      border: 1px solid #f0d58b;
+      padding: 12px;
+      border-radius: 9px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+    }
+    .card, .panel {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 9px #14233a12;
+    }
+    .card p { color: #667085; margin: 0 0 10px; }
+    .card h2 { margin: 0; color: #102b50; font-size: 27px; }
+    .panel { margin-top: 20px; }
+    .panel h2 { margin-top: 0; font-size: 19px; }
+    .tabs {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+    button {
+      border: 0;
+      padding: 11px 15px;
+      border-radius: 7px;
+      cursor: pointer;
+      background: #e5edf7;
+      color: #102b50;
+      font-weight: bold;
+    }
+    button.active, .primary { background: #1769c2; color: white; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .empty {
+      padding: 22px;
+      background: #f7f9fc;
+      border-radius: 8px;
+      color: #667085;
+      text-align: center;
+    }
+    .status {
+      display: inline-block;
+      background: #fff0d1;
+      color: #865900;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #667085;
+      font-size: 12px;
+    }
+    @media(max-width: 500px) {
+      .container { padding: 13px; }
+      header h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>GullDrive Admin</h1>
+    <span>Management Dashboard</span>
+  </div>
+  <span>Rawalpindi & Islamabad</span>
+</header>
+
+<main class="container">
+  <div class="notice">
+    <strong>Development Preview:</strong>
+    Firebase connection and secure admin login are not active yet.
+    This page currently displays sample dashboard figures only.
+  </div>
+
+  <div class="stats">
+    <div class="card">
+      <p>Total Riders</p>
+      <h2>—</h2>
+    </div>
+    <div class="card">
+      <p>Pending Approvals</p>
+      <h2>—</h2>
+    </div>
+    <div class="card">
+      <p>Total Customers</p>
+      <h2>—</h2>
+    </div>
+    <div class="card">
+      <p>Today's Rides</p>
+      <h2>—</h2>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" onclick="showSection('overview', this)">Overview</button>
+    <button onclick="showSection('riders', this)">Rider Approval</button>
+    <button onclick="showSection('face', this)">Face Verification</button>
+    <button onclick="showSection('documents', this)">Documents</button>
+    <button onclick="showSection('merchants', this)">Merchants</button>
+    <button onclick="showSection('payments', this)">Payments</button>
+  </div>
+
+  <section id="overview" class="section active">
+    <div class="panel">
+      <h2>Welcome to GullDrive</h2>
+      <p>Yahan se GullDrive ke riders, customers, merchants, rides aur payments manage karne ka system banaya jayega.</p>
+      <p><span class="status">Firebase connection pending</span></p>
+    </div>
+  </section>
+
+  <section id="riders" class="section">
+    <div class="panel">
+      <h2>Rider Approval</h2>
+      <div class="empty">Abhi rider records load nahi ho rahe. Firebase connect hone ke baad pending rider applications yahan dikhengi.</div>
+    </div>
+  </section>
+
+  <section id="face" class="section">
+    <div class="panel">
+      <h2>Face Verification Review</h2>
+      <div class="empty">Pending face verification requests Firebase connection ke baad yahan dikhengi. Authorized admin hi verification review kar sakega.</div>
+    </div>
+  </section>
+
+  <section id="documents" class="section">
+    <div class="panel">
+      <h2>CNIC & Driving Licence</h2>
+      <div class="empty">CNIC front/back aur driving licence front/back review system yahan add hoga.</div>
+    </div>
+  </section>
+
+  <section id="merchants" class="section">
+    <div class="panel">
+      <h2>Merchant Management</h2>
+      <div class="empty">Restaurant aur grocery store applications yahan manage hongi.</div>
+    </div>
+  </section>
+
+  <section id="payments" class="section">
+    <div class="panel">
+      <h2>Payments & Settlements</h2>
+      <div class="empty">Online payments, cash reconciliation aur daily merchant settlements ka system yahan add hoga.</div>
+    </div>
+  </section>
+</main>
+
+<footer>GullDrive © 2026 | Admin Dashboard</footer>
+
+<script>
+  function showSection(id, button) {
+    document.querySelectorAll('.section').forEach(section => {
+      section.classList.remove('active');
+    });
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    document.getElementById(id).classList.add('active');
+    button.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
