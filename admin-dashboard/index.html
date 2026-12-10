@@ -1,224 +1,398 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GullDrive Admin Dashboard</title>
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172033}
-    header{background:#102b50;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-    header h1{margin:0;font-size:23px}header span{color:#b8d8ff;font-size:13px}
-    .container{padding:20px;max-width:1200px;margin:auto}
-    .login-wrapper{min-height:85vh;display:flex;justify-content:center;align-items:center;padding:20px}
-    .login-box{width:100%;max-width:400px;background:#fff;padding:28px;border-radius:14px;box-shadow:0 3px 18px #14233a18}
-    .login-box h2{color:#102b50;margin-top:0;text-align:center}
-    input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccd5e0;border-radius:7px;font-size:15px}
-    button{border:0;padding:11px 15px;border-radius:7px;cursor:pointer;background:#e5edf7;color:#102b50;font-weight:bold}
-    button:disabled{opacity:.6;cursor:not-allowed}.primary,button.active{background:#1769c2;color:#fff}
-    .login-button{width:100%;padding:14px}.logout{background:#d94343;color:#fff;margin-left:10px}
-    .notice{background:#fff4d6;border:1px solid #f0d58b;padding:12px;border-radius:9px;margin-bottom:18px;font-size:13px}
-    .message{padding:12px;margin-top:12px;border-radius:7px;font-size:13px;display:none;overflow-wrap:anywhere;line-height:1.5}
-    .error{background:#ffe5e5;color:#a40000}.success{background:#e1f7e9;color:#146b32}
-    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
-    .card,.panel{background:#fff;padding:18px;border-radius:12px;box-shadow:0 2px 9px #14233a12}
-    .card p{color:#667085;margin:0 0 10px}.card h2{margin:0;color:#102b50;font-size:27px}
-    .panel{margin-top:20px}.panel h2{margin-top:0;font-size:19px}
-    .tabs{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
-    .section{display:none}.section.active{display:block}
-    .empty{padding:22px;background:#f7f9fc;border-radius:8px;color:#667085;text-align:center}
-    .status{display:inline-block;background:#fff0d1;color:#865900;padding:5px 9px;border-radius:20px;font-size:12px}
-    .hidden{display:none!important}
-    footer{text-align:center;padding:25px;color:#667085;font-size:12px}
-    @media(max-width:500px){.container{padding:13px}header h1{font-size:20px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GullDrive Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172033}
+header{background:#102b50;color:white;padding:17px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:22px}
+.container{max-width:1200px;margin:auto;padding:16px}
+.hidden{display:none!important}
+.login-wrapper{min-height:90vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.login-box{background:white;padding:25px;border-radius:12px;width:100%;max-width:400px;box-shadow:0 3px 15px #0001}
+.login-box h2{text-align:center;color:#102b50}
+input{padding:12px;border:1px solid #ccd5e0;border-radius:7px;width:100%;margin:8px 0 14px;font-size:15px}
+button{border:0;padding:11px 14px;border-radius:7px;background:#e5edf7;color:#102b50;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
+.primary,.active{background:#1769c2;color:white}
+.login-button{width:100%}
+.logout{background:#d94343;color:white}
+.message{padding:12px;margin-top:12px;border-radius:7px;display:none;overflow-wrap:anywhere;font-size:13px}
+.error{background:#ffe5e5;color:#a40000}
+.notice{background:#fff4d6;padding:12px;border-radius:8px;margin:15px 0;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card,.panel{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #0001}
+.card p{color:#667085;margin:0 0 9px}
+.card h2{margin:0;color:#102b50;font-size:26px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.section{display:none}
+.section.active{display:block}
+.panel{margin-top:12px}
+.panel h2{font-size:19px;margin-top:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:1;min-width:180px;margin:0}
+.table-wrap{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:white}
+th,td{padding:10px;border:1px solid #e2e7ee;text-align:left;vertical-align:top;max-width:260px;overflow-wrap:anywhere}
+th{background:#edf3fa}
+.info{color:#667085;font-size:13px;margin-top:10px}
+footer{text-align:center;padding:25px;color:#667085;font-size:12px}
+@media(max-width:500px){.container{padding:11px}header h1{font-size:19px}}
+</style>
 </head>
 <body>
-  <div id="loginScreen" class="login-wrapper">
-    <div class="login-box">
-      <h2>GullDrive Admin</h2>
-      <p style="text-align:center;color:#667085">Secure Administrator Login</p>
-      <form id="loginForm">
-        <label for="email">Email Address</label>
-        <input type="email" id="email" placeholder="Admin email" autocomplete="username" required>
-        <label for="password">Password</label>
-        <input type="password" id="password" placeholder="Admin password" autocomplete="current-password" required>
-        <button type="submit" id="loginButton" class="primary login-button">Login</button>
-      </form>
-      <div id="loginMessage" class="message error" role="alert"></div>
-    </div>
+
+<div id="loginScreen" class="login-wrapper">
+ <div class="login-box">
+  <h2>GullDrive Admin</h2>
+  <p style="text-align:center;color:#667085">Administrator Login</p>
+  <form id="loginForm">
+   <label>Email Address</label>
+   <input id="email" type="email" placeholder="Admin email" required>
+   <label>Password</label>
+   <input id="password" type="password" placeholder="Admin password" required>
+   <button id="loginButton" class="primary login-button" type="submit">Login</button>
+  </form>
+  <div id="loginMessage" class="message error"></div>
+ </div>
+</div>
+
+<div id="dashboardScreen" class="hidden">
+ <header>
+  <div>
+   <h1>GullDrive Admin</h1>
+   <small>Management Dashboard</small>
+  </div>
+  <div>
+   <small>Rawalpindi &amp; Islamabad</small>
+   <button id="logoutButton" class="logout">Logout</button>
+  </div>
+ </header>
+
+ <main class="container">
+  <div class="notice">
+   <strong>Admin Dashboard:</strong>
+   Data is displayed from your Firestore collections. This version is read-only.
   </div>
 
-  <div id="dashboardScreen" class="hidden">
-    <header>
-      <div><h1>GullDrive Admin</h1><span>Management Dashboard</span></div>
-      <div><span>Rawalpindi &amp; Islamabad</span><button id="logoutButton" class="logout">Logout</button></div>
-    </header>
-    <main class="container">
-      <div class="notice"><strong>Admin Access:</strong> Authorized administrator account. Dashboard data modules still require Firestore integration.</div>
-      <div class="stats">
-        <div class="card"><p>Total Riders</p><h2>—</h2></div>
-        <div class="card"><p>Pending Approvals</p><h2>—</h2></div>
-        <div class="card"><p>Total Customers</p><h2>—</h2></div>
-        <div class="card"><p>Today's Rides</p><h2>—</h2></div>
-      </div>
-      <div class="tabs">
-        <button class="active" data-section="overview">Overview</button>
-        <button data-section="riders">Rider Approval</button>
-        <button data-section="face">Face Verification</button>
-        <button data-section="documents">Documents</button>
-        <button data-section="merchants">Merchants</button>
-        <button data-section="payments">Payments</button>
-      </div>
-      <section id="overview" class="section active"><div class="panel"><h2>Welcome to GullDrive</h2><p>Manage GullDrive operations from this dashboard.</p><span class="status">Firebase admin verification passed</span></div></section>
-      <section id="riders" class="section"><div class="panel"><h2>Rider Approval</h2><div class="empty">Rider applications will appear here after the rider collection is connected to Firestore.</div></div></section>
-      <section id="face" class="section"><div class="panel"><h2>Face Verification Review</h2><div class="empty">Face verification review requires verification records and secure image storage.</div></div></section>
-      <section id="documents" class="section"><div class="panel"><h2>CNIC &amp; Driving Licence</h2><div class="empty">CNIC and driving licence review requires Firebase Storage integration.</div></div></section>
-      <section id="merchants" class="section"><div class="panel"><h2>Merchant Management</h2><div class="empty">Restaurant and grocery store applications will appear here after Firestore integration.</div></div></section>
-      <section id="payments" class="section"><div class="panel"><h2>Payments &amp; Settlements</h2><div class="empty">Online payments, cash reconciliation and daily merchant settlements require payment integration.</div></div></section>
-    </main>
-    <footer>GullDrive © 2026 | Admin Dashboard</footer>
+  <div class="stats">
+   <div class="card"><p>Total Customers</p><h2 id="countUsers">—</h2></div>
+   <div class="card"><p>Total Riders</p><h2 id="countRiders">—</h2></div>
+   <div class="card"><p>Total Merchants</p><h2 id="countMerchants">—</h2></div>
+   <div class="card"><p>Total Products</p><h2 id="countProducts">—</h2></div>
+   <div class="card"><p>Total Orders</p><h2 id="countOrders">—</h2></div>
+   <div class="card"><p>Total Rides</p><h2 id="countRides">—</h2></div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-    import { getFirestore, doc, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+  <div class="tabs">
+   <button class="active" data-section="overview">Overview</button>
+   <button data-section="users">Users</button>
+   <button data-section="riders">Riders</button>
+   <button data-section="merchants">Merchants</button>
+   <button data-section="products">Products</button>
+   <button data-section="orders">Orders</button>
+   <button data-section="rides">Rides</button>
+   <button data-section="payments">Payments</button>
+   <button data-section="admins">Admins</button>
+   <button data-section="settings">Settings</button>
+  </div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAcf5j3ndRazKbC0dTHnwaQx8tUBzAOnSs",
-      authDomain: "gulldrive-58400.firebaseapp.com",
-      projectId: "gulldrive-58400",
-      storageBucket: "gulldrive-58400.firebasestorage.app",
-      messagingSenderId: "1020865725879",
-      appId: "1:1020865725879:web:31445061466257a1889432",
-      measurementId: "G-CMEV1Z1Y38"
-    };
+  <section id="overview" class="section active">
+   <div class="panel">
+    <h2>Welcome to GullDrive</h2>
+    <p>Use the sections above to view your Firebase records.</p>
+    <p class="info">Press Refresh to load the latest Firestore data.</p>
+    <button class="primary" id="refreshAll">Refresh All Data</button>
+    <div id="overviewMessage" class="info"></div>
+   </div>
+  </section>
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+  <section id="users" class="section"><div class="panel"><h2>Customers / Users</h2><div id="content-users"></div></div></section>
+  <section id="riders" class="section"><div class="panel"><h2>Riders</h2><div id="content-riders"></div></div></section>
+  <section id="merchants" class="section"><div class="panel"><h2>Merchants</h2><div id="content-merchants"></div></div></section>
+  <section id="products" class="section"><div class="panel"><h2>Products / Listings</h2><div id="content-products"></div></div></section>
+  <section id="orders" class="section"><div class="panel"><h2>Orders</h2><div id="content-orders"></div></div></section>
+  <section id="rides" class="section"><div class="panel"><h2>Rides</h2><div id="content-rides"></div></div></section>
+  <section id="payments" class="section"><div class="panel"><h2>Payments</h2><div id="content-payments"></div></div></section>
+  <section id="admins" class="section"><div class="panel"><h2>Admins</h2><div id="content-admins"></div></div></section>
+  <section id="settings" class="section"><div class="panel"><h2>Settings</h2><div id="content-settings"></div></div></section>
+ </main>
+ <footer>GullDrive © 2026 | Admin Dashboard</footer>
+</div>
 
-    const loginScreen = document.getElementById("loginScreen");
-    const dashboardScreen = document.getElementById("dashboardScreen");
-    const loginForm = document.getElementById("loginForm");
-    const loginButton = document.getElementById("loginButton");
-    const loginMessage = document.getElementById("loginMessage");
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {
+ getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+ getFirestore,doc,getDocFromServer,collection,getDocs,query,limit
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-    let authCheckRunning = false;
+const firebaseConfig={
+ apiKey:"AIzaSyAcf5j3ndRazKbC0dTHnwaQx8tUBzAOnSs",
+ authDomain:"gulldrive-58400.firebaseapp.com",
+ projectId:"gulldrive-58400",
+ storageBucket:"gulldrive-58400.firebasestorage.app",
+ messagingSenderId:"1020865725879",
+ appId:"1:1020865725879:web:31445061466257a1889432",
+ measurementId:"G-CMEV1Z1Y38"
+};
 
-    function showMessage(message, type = "error") {
-      loginMessage.textContent = message;
-      loginMessage.className = "message " + type;
-      loginMessage.style.display = "block";
-    }
-    function hideMessage() { loginMessage.style.display = "none"; }
-    function showLogin() {
-      loginScreen.classList.remove("hidden");
-      dashboardScreen.classList.add("hidden");
-    }
-    function showDashboard() {
-      loginScreen.classList.add("hidden");
-      dashboardScreen.classList.remove("hidden");
-    }
-    function setBusy(busy, label = "Login") {
-      loginButton.disabled = busy;
-      loginButton.textContent = label;
-    }
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-    async function verifyAdmin(user) {
-      const adminPath = "admins/" + user.uid;
-      let snap;
-      try {
-        // Force a server read so an old browser cache cannot cause active=undefined.
-        snap = await getDocFromServer(doc(db, "admins", user.uid));
-      } catch (err) {
-        const code = err?.code || "unknown";
-        if (code === "permission-denied" || code === "firestore/permission-denied") {
-          throw new Error("Firestore ne admins document read karne se mana kiya (permission-denied). Firestore Rules mein admins document ka read allow hona chahiye. UID: " + user.uid);
-        }
-        throw new Error("Firestore read error: " + code + " — " + (err?.message || "Unknown error") + ". Project: " + firebaseConfig.projectId);
-      }
+const names={
+ users:"Customers",
+ riders:"Riders",
+ merchants:"Merchants",
+ products:"Products",
+ orders:"Orders",
+ rides:"Rides",
+ payments:"Payments",
+ admins:"Admins",
+ settings:"Settings"
+};
 
-      if (!snap.exists()) {
-        throw new Error("Document maujood nahi: " + adminPath + ". Authentication UID aur admins document ID bilkul same hone chahiye. UID: " + user.uid);
-      }
+const counts={
+ users:"countUsers",
+ riders:"countRiders",
+ merchants:"countMerchants",
+ products:"countProducts",
+ orders:"countOrders",
+ rides:"countRides"
+};
 
-      const data = snap.data();
-      const active = data.active;
-      const role = typeof data.role === "string" ? data.role.trim().toLowerCase() : "";
+const loginScreen=document.getElementById("loginScreen");
+const dashboardScreen=document.getElementById("dashboardScreen");
+const loginMessage=document.getElementById("loginMessage");
+const loginButton=document.getElementById("loginButton");
 
-      if (active !== true) {
-        throw new Error("admins/" + user.uid + " mein active Boolean true nahi hai. Mila: " + String(active) + " (type: " + typeof active + "). Firestore mein active ka type Boolean aur value true rakhein.");
-      }
-      if (role !== "admin") {
-        throw new Error("admins/" + user.uid + " mein role admin nahi hai. Mila: " + String(data.role) + ". role ko String value admin rakhein.");
-      }
-      return true;
-    }
+function message(text){
+ loginMessage.textContent=text;
+ loginMessage.style.display="block";
+}
+function hideMessage(){
+ loginMessage.style.display="none";
+}
+function showLogin(){
+ loginScreen.classList.remove("hidden");
+ dashboardScreen.classList.add("hidden");
+}
+function showDashboard(){
+ loginScreen.classList.add("hidden");
+ dashboardScreen.classList.remove("hidden");
+}
+function setBusy(value,label="Login"){
+ loginButton.disabled=value;
+ loginButton.textContent=label;
+}
 
-    loginForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      hideMessage();
-      setBusy(true, "Signing in...");
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        // Auth observer verifies the signed-in account before showing dashboard.
-      } catch (err) {
-        console.error("GullDrive sign-in error:", err);
-        showMessage("Login failed: " + (err.code || "unknown") + " — " + (err.message || "Please check email and password."));
-        setBusy(false);
-      }
-    });
+async function verifyAdmin(user){
+ const ref=doc(db,"admins",user.uid);
+ const snap=await getDocFromServer(ref);
 
-    onAuthStateChanged(auth, async (user) => {
-      if (authCheckRunning) return;
-      if (!user) {
-        showLogin();
-        setBusy(false);
-        authCheckRunning = false;
-        return;
-      }
+ if(!snap.exists()){
+  throw new Error("admins document nahi mila. Authentication UID aur document ID same honi chahiye.");
+ }
 
-      authCheckRunning = true;
-      setBusy(true, "Verifying admin...");
-      try {
-        await verifyAdmin(user);
-        hideMessage();
-        showDashboard();
-      } catch (err) {
-        console.error("GullDrive admin verification error:", err);
-        showLogin();
-        showMessage("ADMIN VERIFICATION FAILED: " + (err.message || String(err)));
-        try { await signOut(auth); } catch (signOutErr) { console.error("Sign-out error:", signOutErr); }
-      } finally {
-        authCheckRunning = false;
-        setBusy(false);
-      }
-    });
+ const data=snap.data();
+ const role=String(data.role||"").trim().toLowerCase();
 
-    document.getElementById("logoutButton").addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-        hideMessage();
-        showLogin();
-      } catch (err) {
-        alert("Logout failed: " + (err.message || String(err)));
-      }
-    });
+ if(data.active!==true){
+  throw new Error("Admin document mein active ki Boolean value true honi chahiye.");
+ }
+ if(role!=="admin"){
+  throw new Error("Admin document mein role ki String value admin honi chahiye.");
+ }
+ return true;
+}
 
-    document.querySelectorAll(".tabs button").forEach((button) => {
-      button.addEventListener("click", () => {
-        const target = document.getElementById(button.dataset.section);
-        if (!target) return;
-        document.querySelectorAll(".section").forEach((section) => section.classList.remove("active"));
-        document.querySelectorAll(".tabs button").forEach((tab) => tab.classList.remove("active"));
-        target.classList.add("active");
-        button.classList.add("active");
-      });
-    });
-  </script>
+document.getElementById("loginForm").addEventListener("submit",async(e)=>{
+ e.preventDefault();
+ hideMessage();
+ setBusy(true,"Signing in...");
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(err){
+  message("Login failed: "+(err.code||"error")+" — "+(err.message||""));
+  setBusy(false);
+ }
+});
+
+let checking=false;
+
+onAuthStateChanged(auth,async(user)=>{
+ if(checking)return;
+ if(!user){
+  showLogin();
+  setBusy(false);
+  return;
+ }
+ checking=true;
+ setBusy(true,"Verifying admin...");
+ try{
+  await verifyAdmin(user);
+  hideMessage();
+  showDashboard();
+  await loadAll();
+ }catch(err){
+  showLogin();
+  message("Admin verification failed: "+(err.message||String(err)));
+  try{await signOut(auth);}catch(e){console.error(e);}
+ }finally{
+  checking=false;
+  setBusy(false);
+ }
+});
+
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+ await signOut(auth);
+});
+
+function displayValue(value){
+ if(value===null)return "null";
+ if(value===undefined)return "";
+ if(value instanceof Date)return value.toLocaleString();
+ if(typeof value==="object"){
+  if(value.toDate && typeof value.toDate==="function"){
+   return value.toDate().toLocaleString();
+  }
+  if(value.path && typeof value.path==="string")return value.path;
+  return JSON.stringify(value,(key,val)=>{
+   if(val && typeof val==="object" && val.seconds!==undefined && val.nanoseconds!==undefined){
+    return new Date(val.seconds*1000).toISOString();
+   }
+   return val;
+  });
+ }
+ return String(value);
+}
+
+function renderTable(name,docs){
+ const target=document.getElementById("content-"+name);
+ if(!target)return;
+
+ if(!docs.length){
+  target.innerHTML='<p class="info">Is collection mein abhi koi record nahi mila.</p>';
+  return;
+ }
+
+ const allFields=new Set(["Document ID"]);
+ docs.forEach(item=>{
+  Object.keys(item.data).forEach(field=>allFields.add(field));
+ });
+ const fields=Array.from(allFields);
+
+ const toolbar=document.createElement("div");
+ toolbar.className="toolbar";
+
+ const search=document.createElement("input");
+ search.type="search";
+ search.placeholder="Search "+names[name]+" records...";
+
+ const refresh=document.createElement("button");
+ refresh.className="primary";
+ refresh.textContent="Refresh";
+
+ const info=document.createElement("p");
+ info.className="info";
+ info.textContent=docs.length+" record(s) loaded. Maximum 100 records per collection.";
+
+ const wrap=document.createElement("div");
+ wrap.className="table-wrap";
+
+ const table=document.createElement("table");
+ const thead=document.createElement("thead");
+ const headRow=document.createElement("tr");
+
+ fields.forEach(field=>{
+  const th=document.createElement("th");
+  th.textContent=field;
+  headRow.appendChild(th);
+ });
+ thead.appendChild(headRow);
+ table.appendChild(thead);
+
+ const tbody=document.createElement("tbody");
+
+ docs.forEach(item=>{
+  const tr=document.createElement("tr");
+  fields.forEach(field=>{
+   const td=document.createElement("td");
+   const value=field==="Document ID"?item.id:item.data[field];
+   td.textContent=displayValue(value);
+   tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+ });
+
+ table.appendChild(tbody);
+ wrap.appendChild(table);
+
+ search.addEventListener("input",()=>{
+  const term=search.value.toLowerCase();
+  Array.from(tbody.rows).forEach(row=>{
+   row.style.display=row.textContent.toLowerCase().includes(term)?"":"none";
+  });
+ });
+
+ refresh.addEventListener("click",()=>loadCollection(name));
+
+ toolbar.append(search,refresh);
+ target.replaceChildren(toolbar,info,wrap);
+}
+
+async function loadCollection(name){
+ const target=document.getElementById("content-"+name);
+ target.innerHTML='<p class="info">Loading '+names[name]+'...</p>';
+
+ try{
+  const q=query(collection(db,name),limit(100));
+  const snap=await getDocs(q);
+  const docs=snap.docs.map(d=>({id:d.id,data:d.data()}));
+  renderTable(name,docs);
+
+  if(counts[name]){
+   document.getElementById(counts[name]).textContent=snap.size;
+  }
+  return snap.size;
+ }catch(err){
+  console.error("Collection error:",name,err);
+  target.innerHTML="";
+  const p=document.createElement("p");
+  p.className="info";
+  p.textContent="Data load nahi hua: "+(err.code||"error")+" — "+(err.message||"Firestore Rules ya collection access check karein.");
+  target.appendChild(p);
+  if(counts[name])document.getElementById(counts[name]).textContent="Error";
+  return null;
+ }
+}
+
+async function loadAll(){
+ const overview=document.getElementById("overviewMessage");
+ overview.textContent="Loading Firestore data...";
+ await Promise.all(Object.keys(names).map(name=>loadCollection(name)));
+ overview.textContent="Data loading attempt complete. Kisi collection par permission error aaye to uski Firestore Rules check karni hongi.";
+}
+
+document.getElementById("refreshAll").addEventListener("click",loadAll);
+
+document.querySelectorAll(".tabs button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".section").forEach(section=>section.classList.remove("active"));
+  document.querySelectorAll(".tabs button").forEach(tab=>tab.classList.remove("active"));
+  document.getElementById(button.dataset.section).classList.add("active");
+  button.classList.add("active");
+ });
+});
+</script>
 </body>
 </html>
