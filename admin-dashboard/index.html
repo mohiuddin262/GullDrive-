@@ -20,7 +20,7 @@ nav button{background:#dce8e2;color:#123d32}
 nav button.selected{background:#176b50;color:white}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .card{width:100%;text-align:left;color:#202938;cursor:pointer;border:2px solid transparent;font-size:15px}
-.card:hover,.card:focus{border-color:#176b50;outline:none}
+.card:hover,.card:focus{border-color:#176b50;outline:2px solid #176b50}
 .card strong{font-size:25px;display:block;margin-top:8px}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th,td{text-align:left;padding:10px;border-bottom:1px solid #e5e8ed;font-size:13px}
@@ -37,6 +37,12 @@ small{color:#64748b}
 .detail-row{padding:10px 0;border-bottom:1px solid #e5e8ed;overflow-wrap:anywhere}
 .detail-key{font-weight:bold;color:#176b50;display:block;margin-bottom:4px}
 .detail-value{white-space:pre-wrap}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.setting-card{border:1px solid #dfe6e2;border-radius:9px;padding:12px;background:#fbfdfb}
+.setting-card h4{margin:0 0 8px;color:#176b50}
+.setting-card label{display:block;margin-top:7px}
+.setting-card input,.setting-card select{margin-bottom:5px}
+.help{font-size:12px;color:#64748b;line-height:1.5}
 </style>
 </head>
 <body>
@@ -52,53 +58,49 @@ small{color:#64748b}
 <input id="email" type="email" placeholder="Admin email">
 <label>Password</label>
 <input id="password" type="password" placeholder="Password">
-<button id="loginBtn">Login</button>
+<button id="loginBtn" type="button">Login</button>
 <p id="loginMessage"></p>
 </section>
 
 <section id="dashboard" class="hidden">
 <div class="panel">
 <strong id="adminEmail"></strong>
-<button id="logoutBtn" class="danger">Logout</button>
-<button id="refreshBtn" class="secondary">Refresh Data</button>
+<button id="logoutBtn" class="danger" type="button">Logout</button>
+<button id="refreshBtn" class="secondary" type="button">Refresh Data</button>
 </div>
 
 <div id="message" class="status">Dashboard ready.</div>
 
 <div class="cards">
-<button class="card" data-open="users">Customers<strong id="customerCount">0</strong><small>Click to view all customers</small></button>
-<button class="card" data-open="riders">Riders<strong id="riderCount">0</strong><small>Click to view all riders</small></button>
-<button class="card" data-open="merchants">Merchants<strong id="merchantCount">0</strong><small>Click to view all merchants</small></button>
-<button class="card" data-open="products">Products<strong id="productCount">0</strong><small>Click to view all products</small></button>
-<button class="card" data-open="orders">Orders<strong id="orderCount">0</strong><small>Click to view all orders</small></button>
-<button class="card" data-open="rides">Rides<strong id="rideCount">0</strong><small>Click to view all rides</small></button>
+<button type="button" class="card" data-open="users">Customers<strong id="customerCount">0</strong><small>Click to view all customers</small></button>
+<button type="button" class="card" data-open="riders">Riders<strong id="riderCount">0</strong><small>Click to view all riders</small></button>
+<button type="button" class="card" data-open="merchants">Merchants<strong id="merchantCount">0</strong><small>Click to view all merchants</small></button>
+<button type="button" class="card" data-open="products">Products<strong id="productCount">0</strong><small>Click to view all products</small></button>
+<button type="button" class="card" data-open="orders">Orders<strong id="orderCount">0</strong><small>Click to view all orders</small></button>
+<button type="button" class="card" data-open="rides">Rides<strong id="rideCount">0</strong><small>Click to view all rides</small></button>
 </div>
 
 <nav id="tabs">
-<button class="selected" data-tab="overview">Overview</button>
-<button data-tab="users">Users</button>
-<button data-tab="riders">Riders</button>
-<button data-tab="merchants">Merchants</button>
-<button data-tab="products">Products</button>
-<button data-tab="orders">Orders</button>
-<button data-tab="rides">Rides</button>
-<button data-tab="payments">Payments</button>
-<button data-tab="admins">Admins</button>
-<button data-tab="settings">Settings</button>
+<button type="button" class="selected" data-tab="overview">Overview</button>
+<button type="button" data-tab="users">Users</button>
+<button type="button" data-tab="riders">Riders</button>
+<button type="button" data-tab="merchants">Merchants</button>
+<button type="button" data-tab="products">Products</button>
+<button type="button" data-tab="orders">Orders</button>
+<button type="button" data-tab="rides">Rides</button>
+<button type="button" data-tab="payments">Payments</button>
+<button type="button" data-tab="admins">Admins</button>
+<button type="button" data-tab="settings">Settings</button>
 </nav>
 
 <section id="overview" class="panel">
 <h3>Overview</h3>
 <p>Welcome to GullDrive Admin Dashboard.</p>
-<p>Click any of the six count cards or a tab to view its records. Click a record row to see all its fields and values.</p>
+<p>Click any count card or tab to view its records. Click a record row to see all its fields and values.</p>
 </section>
 
-<section id="users" class="panel hidden">
-<h3>Customers</h3><div id="usersTable"></div>
-</section>
-<section id="riders" class="panel hidden">
-<h3>Riders</h3><div id="ridersTable"></div>
-</section>
+<section id="users" class="panel hidden"><h3>Customers</h3><div id="usersTable"></div></section>
+<section id="riders" class="panel hidden"><h3>Riders</h3><div id="ridersTable"></div></section>
 
 <section id="merchants" class="panel hidden">
 <h3>Add New Merchant</h3>
@@ -122,8 +124,7 @@ small{color:#64748b}
 <label>Product Name</label><input id="pName" required placeholder="Product name">
 <label>Category</label><input id="pCategory" placeholder="Category">
 <label>Description</label><textarea id="pDescription" placeholder="Product description"></textarea>
-<label>Merchant</label>
-<select id="pMerchant" required><option value="">Select Merchant</option></select>
+<label>Merchant</label><select id="pMerchant" required><option value="">Select Merchant</option></select>
 <label>Price (Rs.)</label><input id="pPrice" type="number" min="0" step="1" required placeholder="250">
 <label><input id="pAvailable" type="checkbox" checked style="width:auto"> Available</label>
 <button type="submit">Add Product</button>
@@ -135,10 +136,19 @@ small{color:#64748b}
 <section id="rides" class="panel hidden"><h3>Rides</h3><div id="ridesTable"></div></section>
 <section id="payments" class="panel hidden"><h3>Payments</h3><div id="paymentsTable"></div></section>
 <section id="admins" class="panel hidden"><h3>Admins</h3><div id="adminsTable"></div></section>
+
 <section id="settings" class="panel hidden">
-<h3>Settings</h3>
-<p>GullDrive Firebase Admin Dashboard.</p>
-<p>Only an active admin account can access this dashboard.</p>
+<h3>GullDrive Settings (Firestore)</h3>
+<p class="help">These settings are saved in the Firestore <b>settings</b> collection. Initial records are created automatically when an active admin opens this page. Amounts and commission rates remain unconfigured until you enter values.</p>
+<div id="appSettings" class="settings-grid"></div>
+<hr>
+<h3>Dashboard Account Settings</h3>
+<div class="setting-card">
+<p><b>Signed-in Admin:</b> <span id="settingsAdminEmail">—</span></p>
+<p><b>Firebase Admin UID:</b> <span id="settingsAdminUid">—</span></p>
+<p class="help">Admin password is managed securely by Firebase Authentication and is not stored in the settings collection.</p>
+<button id="reloadSettingsBtn" type="button" class="secondary">Reload Settings</button>
+</div>
 </section>
 </section>
 </main>
@@ -147,22 +157,20 @@ small{color:#64748b}
 <div class="detail-box">
 <h3 id="detailTitle">Record Details</h3>
 <div id="detailContent"></div>
-<button id="closeDetails" class="secondary">Close</button>
+<button id="closeDetails" class="secondary" type="button">Close</button>
 </div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
- getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {
- getFirestore, doc, getDoc, collection, getDocs,
- addDoc, updateDoc, deleteDoc, serverTimestamp
+ getFirestore, doc, getDoc, collection, getDocs, addDoc, updateDoc,
+ deleteDoc, serverTimestamp, setDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
- apiKey: "AIzaSyAcf5j3ndRazKbC0dTHnwaQx8tUBzAOnSs",
+ apiKey: "AIzaSyAcf5j3ndRazKbC0dTHnwaQX8tUBzAOnSs",
  authDomain: "gulldrive-58400.firebaseapp.com",
  projectId: "gulldrive-58400",
  storageBucket: "gulldrive-58400.firebasestorage.app",
@@ -179,6 +187,7 @@ const $ = id => document.getElementById(id);
 let merchantRecords = [];
 let productRecords = [];
 let allRecords = {};
+let currentAdmin = null;
 
 function say(message){ $("message").textContent = message; }
 
@@ -188,13 +197,9 @@ function displayValue(value){
  if(value && typeof value.toDate === "function") return value.toDate().toLocaleString();
  if(value instanceof Date) return value.toLocaleString();
  if(typeof value === "object") {
-  if(value.latitude !== undefined && value.longitude !== undefined)
-   return "Latitude: "+value.latitude+", Longitude: "+value.longitude;
+  if(value.latitude !== undefined && value.longitude !== undefined) return "Latitude: "+value.latitude+", Longitude: "+value.longitude;
   if(value.path) return "Reference: "+value.path;
-  return JSON.stringify(value,(key,val)=>{
-   if(val && typeof val.toDate === "function") return val.toDate().toISOString();
-   return val;
-  },2);
+  return JSON.stringify(value,(key,val)=>val && typeof val.toDate === "function" ? val.toDate().toISOString() : val,2);
  }
  return String(value);
 }
@@ -203,77 +208,158 @@ function openDetails(collectionName,record){
  $("detailTitle").textContent = collectionName+" — "+record.id;
  const content = $("detailContent");
  content.innerHTML = "";
- const fields = {Document_ID:record.id,...record};
- Object.entries(fields).forEach(([key,value])=>{
-  const row = document.createElement("div");
-  row.className = "detail-row";
-  const name = document.createElement("span");
-  name.className = "detail-key";
-  name.textContent = key;
-  const val = document.createElement("div");
-  val.className = "detail-value";
-  val.textContent = displayValue(value);
-  row.append(name,val);
-  content.appendChild(row);
+ Object.entries({Document_ID:record.id,...record}).forEach(([key,value])=>{
+  const row=document.createElement("div"); row.className="detail-row";
+  const name=document.createElement("span"); name.className="detail-key"; name.textContent=key;
+  const val=document.createElement("div"); val.className="detail-value"; val.textContent=displayValue(value);
+  row.append(name,val); content.appendChild(row);
  });
  $("recordDetails").classList.remove("hidden");
 }
-$("closeDetails").onclick = ()=>$("recordDetails").classList.add("hidden");
-$("recordDetails").addEventListener("click",e=>{
- if(e.target.id==="recordDetails") $("recordDetails").classList.add("hidden");
-});
+$("closeDetails").onclick=()=>$("recordDetails").classList.add("hidden");
+$("recordDetails").addEventListener("click",e=>{if(e.target.id==="recordDetails") $("recordDetails").classList.add("hidden");});
 
 function makeTable(containerId,headers,records,collectionName,valuesForRow){
- const container = $(containerId);
- container.innerHTML = "";
- if(!records.length){
-  container.textContent = "No records found.";
-  return;
- }
- const table = document.createElement("table");
- const thead = document.createElement("thead");
- const headRow = document.createElement("tr");
- headers.forEach(h=>{
-  const th=document.createElement("th"); th.textContent=h; headRow.appendChild(th);
- });
- thead.appendChild(headRow); table.appendChild(thead);
+ const container=$(containerId); container.innerHTML="";
+ if(!records.length){container.textContent="No records found.";return;}
+ const table=document.createElement("table"),thead=document.createElement("thead"),headRow=document.createElement("tr");
+ headers.forEach(h=>{const th=document.createElement("th");th.textContent=h;headRow.appendChild(th);});
+ thead.appendChild(headRow);table.appendChild(thead);
  const tbody=document.createElement("tbody");
  records.forEach(record=>{
-  const tr=document.createElement("tr");
-  tr.title="Click to view complete record";
+  const tr=document.createElement("tr");tr.title="Click to view complete record";
   tr.onclick=()=>openDetails(collectionName,record);
   valuesForRow(record).forEach(value=>{
    const td=document.createElement("td");
-   if(value instanceof HTMLElement){
-    value.onclick=e=>e.stopPropagation();
-    td.appendChild(value);
-   }else td.textContent=String(value??"");
+   if(value instanceof HTMLElement){value.onclick=e=>e.stopPropagation();td.appendChild(value);}
+   else td.textContent=String(value??"");
    tr.appendChild(td);
   });
   tbody.appendChild(tr);
  });
  table.appendChild(tbody);
- const wrap=document.createElement("div");
- wrap.className="table-wrap"; wrap.appendChild(table);
- container.appendChild(wrap);
+ const wrap=document.createElement("div");wrap.className="table-wrap";wrap.appendChild(table);container.appendChild(wrap);
 }
 
 function actionButtons(id,type){
  const wrap=document.createElement("div");
- const edit=document.createElement("button");
- edit.textContent="Edit";
+ const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";
  edit.onclick=e=>{e.stopPropagation();editRecord(id,type);};
- const del=document.createElement("button");
- del.textContent="Delete"; del.className="danger";
+ const del=document.createElement("button");del.type="button";del.textContent="Delete";del.className="danger";
  del.onclick=e=>{e.stopPropagation();removeRecord(id,type);};
- wrap.append(edit,del);
- return wrap;
+ wrap.append(edit,del);return wrap;
 }
 
-/* Load every document in each collection (no 100-record limit). */
 async function loadCollection(name){
  const result=await getDocs(collection(db,name));
  return result.docs.map(d=>({id:d.id,...d.data()}));
+}
+
+/* Seed safe starter settings only when their document does not already exist. */
+const settingDefinitions = [
+ {id:"app",title:"App Details",description:"Basic app identity.",fields:[
+  {key:"appName",label:"App Name",type:"text",value:"GullDrive"},
+  {key:"launchCity",label:"Launch City",type:"text",value:"Rawalpindi"}
+ ]},
+ {id:"commissions",title:"Commission Settings",description:"Enter approved commission rates; leave blank until decided.",fields:[
+  {key:"companyCommissionPercent",label:"Company Commission (%)",type:"number",value:""},
+  {key:"riderCommissionPercent",label:"Rider Commission (%)",type:"number",value:""},
+  {key:"merchantCommissionPercent",label:"Merchant Commission (%)",type:"number",value:""}
+ ]},
+ {id:"ride_fares",title:"Ride Fare Settings",description:"Set fares after confirming your pricing.",fields:[
+  {key:"minimumRideFare",label:"Minimum Ride Fare (Rs.)",type:"number",value:""},
+  {key:"bikeFare",label:"Bike Fare (Rs.)",type:"number",value:""},
+  {key:"carFare",label:"Car Fare (Rs.)",type:"number",value:""},
+  {key:"rickshawFare",label:"Rickshaw Fare (Rs.)",type:"number",value:""},
+  {key:"vanFare",label:"Van Fare (Rs.)",type:"number",value:""}
+ ]},
+ {id:"delivery",title:"Delivery Charges",description:"Set delivery charges when pricing is finalized.",fields:[
+  {key:"baseDeliveryCharge",label:"Base Delivery Charge (Rs.)",type:"number",value:""}
+ ]},
+ {id:"payments",title:"Payment Methods",description:"Cash is enabled. Online payment stays disabled until a payment gateway is configured.",fields:[
+  {key:"cashEnabled",label:"Cash Payment",type:"checkbox",value:true},
+  {key:"onlineEnabled",label:"Online Payment",type:"checkbox",value:false}
+ ]},
+ {id:"settlement",title:"Merchant Settlement",description:"Daily bank settlement preference.",fields:[
+  {key:"settlementFrequency",label:"Settlement Frequency",type:"select",value:"daily",options:[["daily","Daily"],["weekly","Weekly"]]},
+  {key:"automaticSettlement",label:"Automatic Settlement",type:"checkbox",value:true}
+ ]},
+ {id:"support",title:"Customer Support",description:"Add the official support contact.",fields:[
+  {key:"supportPhone",label:"Support Phone Number",type:"text",value:""}
+ ]}
+];
+
+async function ensureSettingsDocuments(){
+ for(const def of settingDefinitions){
+  const ref=doc(db,"settings",def.id);
+  const snap=await getDoc(ref);
+  if(!snap.exists()){
+   const values={};
+   def.fields.forEach(f=>values[f.key]=f.value);
+   await setDoc(ref,{title:def.title,description:def.description,...values,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  }
+ }
+}
+
+async function renderSettings(){
+ const holder=$("appSettings");
+ holder.textContent="Loading Firestore settings...";
+ try{
+  await ensureSettingsDocuments();
+  const snapshots=await getDocs(collection(db,"settings"));
+  const docs=new Map(snapshots.docs.map(d=>[d.id,{id:d.id,...d.data()}]));
+  holder.innerHTML="";
+  settingDefinitions.forEach(def=>{
+   const record=docs.get(def.id);
+   const card=document.createElement("div");card.className="setting-card";
+   const title=document.createElement("h4");title.textContent=def.title;card.appendChild(title);
+   const desc=document.createElement("p");desc.className="help";desc.textContent=def.description;card.appendChild(desc);
+   const controls={};
+   def.fields.forEach(field=>{
+    const label=document.createElement("label");label.textContent=field.label;card.appendChild(label);
+    let input;
+    if(field.type==="select"){
+     input=document.createElement("select");
+     field.options.forEach(([value,text])=>{const option=document.createElement("option");option.value=value;option.textContent=text;input.appendChild(option);});
+     input.value=record?.[field.key]??field.value;
+    }else{
+     input=document.createElement("input");
+     input.type=field.type;
+     if(field.type==="checkbox") input.checked=Boolean(record?.[field.key]??field.value);
+     else input.value=record?.[field.key]??field.value;
+    }
+    input.id="setting_"+def.id+"_"+field.key;
+    controls[field.key]=input;card.appendChild(input);
+   });
+   const save=document.createElement("button");save.type="button";save.textContent="Save "+def.title;
+   save.onclick=async()=>{
+    save.disabled=true;save.textContent="Saving...";
+    try{
+     const update={title:def.title,description:def.description,updatedAt:serverTimestamp()};
+     def.fields.forEach(field=>{
+      const input=controls[field.key];
+      if(field.type==="checkbox") update[field.key]=input.checked;
+      else if(field.type==="number"){
+       const raw=input.value.trim();
+       update[field.key]=raw===""?null:Number(raw);
+       if(raw!==""&&(!Number.isFinite(Number(raw))||Number(raw)<0)) throw new Error(field.label+" must be zero or a positive number.");
+      }else update[field.key]=input.value;
+     });
+     await setDoc(doc(db,"settings",def.id),update,{merge:true});
+     say(def.title+" saved in Firestore.");
+    }catch(error){say("Settings save error: "+error.message);}
+    finally{save.disabled=false;save.textContent="Save "+def.title;}
+   };
+   card.appendChild(save);holder.appendChild(card);
+  });
+  if(snapshots.docs.length>settingDefinitions.length){
+   const note=document.createElement("p");note.className="help";note.textContent="Other existing settings documents are preserved. The seven standard settings documents are shown above.";
+   holder.appendChild(note);
+  }
+ }catch(error){
+  holder.textContent="Settings load error: "+error.message;
+  say("Settings load error: "+error.message);
+ }
 }
 
 async function loadDashboard(){
@@ -283,16 +369,13 @@ async function loadDashboard(){
   const data={};
   await Promise.all(names.map(async name=>{data[name]=await loadCollection(name);}));
   allRecords=data;
-
   $("customerCount").textContent=data.users.length;
   $("riderCount").textContent=data.riders.length;
   $("merchantCount").textContent=data.merchants.length;
   $("productCount").textContent=data.products.length;
   $("orderCount").textContent=data.orders.length;
   $("rideCount").textContent=data.rides.length;
-
-  merchantRecords=data.merchants;
-  productRecords=data.products;
+  merchantRecords=data.merchants;productRecords=data.products;
 
   makeTable("usersTable",["Document ID","Name","Phone"],data.users,"users",x=>[x.id,x.name||"",x.phone||""]);
   makeTable("ridersTable",["Document ID","Name","Phone","Vehicle"],data.riders,"riders",x=>[x.id,x.name||"",x.phone||"",x.vehicleType||""]);
@@ -300,50 +383,32 @@ async function loadDashboard(){
   makeTable("ridesTable",["Document ID","Customer ID","Rider ID","Status"],data.rides,"rides",x=>[x.id,x.customerId||"",x.riderId||"",x.status||""]);
   makeTable("paymentsTable",["Document ID","Customer ID","Amount","Status"],data.payments,"payments",x=>[x.id,x.customerId||"",x.amount??"",x.status||""]);
   makeTable("adminsTable",["Document ID","Role","Active"],data.admins,"admins",x=>[x.id,x.role||"",String(x.active??false)]);
-
-  renderMerchants();
-  renderProducts();
-  say("All records loaded. Click any row to see every field.");
- }catch(error){
-  say("Data loading error: "+error.message);
- }
+  renderMerchants();renderProducts();
+  say("All dashboard records loaded. Click any row to view all fields.");
+ }catch(error){say("Data loading error: "+error.message);}
 }
 
 function renderMerchants(){
- const rows=merchantRecords;
- makeTable("merchantsTable",
- ["Document ID","Merchant Name","Owner","Phone","Category","Active","Approval","Actions"],
- rows,"merchants",m=>[
-  m.id,m.MarchantName||"",m["Owner Name"]||"",m.Phone||"",m.category||"",
-  m.active?"Active":"Inactive",m.approved?"Approved":"Pending",actionButtons(m.id,"merchant")
- ]);
- const select=$("pMerchant");
- select.innerHTML='<option value="">Select Merchant</option>';
- merchantRecords.forEach(m=>{
-  const option=document.createElement("option");
-  option.value=m.id;
-  option.textContent=(m.MarchantName||"Merchant")+" — "+m.id;
-  select.appendChild(option);
- });
+ makeTable("merchantsTable",["Document ID","Merchant Name","Owner","Phone","Category","Active","Approval","Actions"],
+ merchantRecords,"merchants",m=>[m.id,m.MarchantName||"",m["Owner Name"]||"",m.Phone||"",m.category||"",m.active?"Active":"Inactive",m.approved?"Approved":"Pending",actionButtons(m.id,"merchant")]);
+ const select=$("pMerchant");select.innerHTML='<option value="">Select Merchant</option>';
+ merchantRecords.forEach(m=>{const option=document.createElement("option");option.value=m.id;option.textContent=(m.MarchantName||"Merchant")+" — "+m.id;select.appendChild(option);});
 }
-
 function renderProducts(){
- makeTable("productsTable",
- ["Document ID","Product","Category","Merchant Document ID","Price","Availability","Actions"],
- productRecords,"products",p=>[
-  p.id,p.ProductName||"",p.Category||"",p.Marchant||"",p.price??"",
-  p.available?"Available":"Unavailable",actionButtons(p.id,"product")
- ]);
+ makeTable("productsTable",["Document ID","Product","Category","Merchant Document ID","Price","Availability","Actions"],
+ productRecords,"products",p=>[p.id,p.ProductName||"",p.Category||"",p.Marchant||"",p.price??"",p.available?"Available":"Unavailable",actionButtons(p.id,"product")]);
 }
 
 function openTab(tab){
- document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("selected",b.dataset.tab===tab));
+ const target=$(tab);if(!target)return;
+ document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.classList.toggle("selected",b.dataset.tab===tab));
  document.querySelectorAll("#dashboard section[id]").forEach(s=>s.classList.add("hidden"));
- $(tab).classList.remove("hidden");
+ target.classList.remove("hidden");
+ if(tab==="settings") renderSettings();
 }
-
-document.querySelectorAll(".card[data-open]").forEach(card=>{
- card.addEventListener("click",()=>openTab(card.dataset.open));
+document.querySelector(".cards").addEventListener("click",event=>{
+ const card=event.target.closest("button.card[data-open]");
+ if(card) openTab(card.dataset.open);
 });
 $("tabs").addEventListener("click",event=>{
  const button=event.target.closest("button[data-tab]");
@@ -355,118 +420,80 @@ $("loginBtn").onclick=async()=>{
  try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}
  catch(error){$("loginMessage").textContent="Login error: "+error.message;}
 };
-
 onAuthStateChanged(auth,async user=>{
- if(!user){
-  $("loginBox").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-  return;
- }
+ if(!user){$("loginBox").classList.remove("hidden");$("dashboard").classList.add("hidden");return;}
  try{
   const adminDoc=await getDoc(doc(db,"admins",user.uid));
   if(!adminDoc.exists()||adminDoc.data().active!==true||adminDoc.data().role!=="admin"){
-   await signOut(auth);
-   $("loginMessage").textContent="Access denied. Active Admin account required.";
-   return;
+   await signOut(auth);$("loginMessage").textContent="Access denied. Active Admin account required.";return;
   }
-  $("loginBox").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-  $("adminEmail").textContent="Admin: "+user.email;
+  currentAdmin=user;
+  $("loginBox").classList.add("hidden");$("dashboard").classList.remove("hidden");
+  $("adminEmail").textContent="Admin: "+(user.email||"");
+  $("settingsAdminEmail").textContent=user.email||"";
+  $("settingsAdminUid").textContent=user.uid;
   await loadDashboard();
- }catch(error){
-  $("loginMessage").textContent="Admin verification error: "+error.message;
-  await signOut(auth);
- }
+ }catch(error){$("loginMessage").textContent="Admin verification error: "+error.message;await signOut(auth);}
 });
-
 $("logoutBtn").onclick=()=>signOut(auth);
 $("refreshBtn").onclick=()=>loadDashboard();
+$("reloadSettingsBtn").onclick=()=>renderSettings();
 
 $("merchantForm").onsubmit=async event=>{
  event.preventDefault();
  try{
   await addDoc(collection(db,"merchants"),{
-   MarchantName:$("mName").value.trim(),
-   "Owner Name":$("mOwner").value.trim(),
-   Phone:$("mPhone").value.trim(),
-   address:$("mAddress").value.trim(),
-   category:$("mCategory").value.trim(),
-   description:$("mDescription").value.trim(),
-   active:$("mActive").checked,
-   approved:$("mApproved").checked,
-   createdAt:serverTimestamp()
+   MarchantName:$("mName").value.trim(),"Owner Name":$("mOwner").value.trim(),Phone:$("mPhone").value.trim(),
+   address:$("mAddress").value.trim(),category:$("mCategory").value.trim(),description:$("mDescription").value.trim(),
+   active:$("mActive").checked,approved:$("mApproved").checked,createdAt:serverTimestamp()
   });
-  event.target.reset(); $("mActive").checked=true;
-  say("Merchant added successfully."); await loadDashboard();
+  event.target.reset();$("mActive").checked=true;say("Merchant added successfully.");await loadDashboard();
  }catch(error){say("Merchant add error: "+error.message);}
 };
-
 $("productForm").onsubmit=async event=>{
- event.preventDefault();
- const price=Number($("pPrice").value);
+ event.preventDefault();const price=Number($("pPrice").value);
  if(!Number.isSafeInteger(price)||price<0){say("Price must be a whole number.");return;}
  try{
-  const merchantId=$("pMerchant").value;
-  if(!merchantId){say("Please select a Merchant.");return;}
+  const merchantId=$("pMerchant").value;if(!merchantId){say("Please select a Merchant.");return;}
   await addDoc(collection(db,"products"),{
-   ProductName:$("pName").value.trim(),
-   Category:$("pCategory").value.trim(),
-   Description:$("pDescription").value.trim(),
-   Marchant:merchantId,
-   price,
-   available:$("pAvailable").checked
+   ProductName:$("pName").value.trim(),Category:$("pCategory").value.trim(),Description:$("pDescription").value.trim(),
+   Marchant:merchantId,price,available:$("pAvailable").checked
   });
-  event.target.reset(); $("pAvailable").checked=true;
-  say("Product added successfully."); await loadDashboard();
+  event.target.reset();$("pAvailable").checked=true;say("Product added successfully.");await loadDashboard();
  }catch(error){say("Product add error: "+error.message);}
 };
 
 async function editRecord(id,type){
  try{
-  const isMerchant=type==="merchant";
-  const record=(isMerchant?merchantRecords:productRecords).find(x=>x.id===id);
-  if(!record)return;
+  const isMerchant=type==="merchant";const record=(isMerchant?merchantRecords:productRecords).find(x=>x.id===id);if(!record)return;
   if(isMerchant){
-   const name=prompt("Merchant Name:",record.MarchantName||""); if(name===null)return;
-   const owner=prompt("Owner Name:",record["Owner Name"]||""); if(owner===null)return;
-   const phone=prompt("Phone:",record.Phone||""); if(phone===null)return;
-   const address=prompt("Address:",record.address||""); if(address===null)return;
-   const category=prompt("Category:",record.category||""); if(category===null)return;
-   const description=prompt("Description:",record.description||""); if(description===null)return;
-   const active=confirm("OK = Active, Cancel = Inactive");
-   const approved=confirm("OK = Approved, Cancel = Pending");
-   await updateDoc(doc(db,"merchants",id),{
-    MarchantName:name.trim(),"Owner Name":owner.trim(),Phone:phone.trim(),
-    address:address.trim(),category:category.trim(),description:description.trim(),active,approved
-   });
+   const name=prompt("Merchant Name:",record.MarchantName||"");if(name===null)return;
+   const owner=prompt("Owner Name:",record["Owner Name"]||"");if(owner===null)return;
+   const phone=prompt("Phone:",record.Phone||"");if(phone===null)return;
+   const address=prompt("Address:",record.address||"");if(address===null)return;
+   const category=prompt("Category:",record.category||"");if(category===null)return;
+   const description=prompt("Description:",record.description||"");if(description===null)return;
+   const active=confirm("OK = Active, Cancel = Inactive"),approved=confirm("OK = Approved, Cancel = Pending");
+   await updateDoc(doc(db,"merchants",id),{MarchantName:name.trim(),"Owner Name":owner.trim(),Phone:phone.trim(),address:address.trim(),category:category.trim(),description:description.trim(),active,approved});
   }else{
-   const name=prompt("Product Name:",record.ProductName||""); if(name===null)return;
-   const category=prompt("Category:",record.Category||""); if(category===null)return;
-   const description=prompt("Description:",record.Description||""); if(description===null)return;
-   const priceText=prompt("Price:",String(record.price??0)); if(priceText===null)return;
-   const price=Number(priceText);
-   if(!Number.isSafeInteger(price)||price<0){say("Invalid price. Enter a whole number.");return;}
-   const merchantId=prompt("Merchant Document ID:",record.Marchant||""); if(merchantId===null)return;
+   const name=prompt("Product Name:",record.ProductName||"");if(name===null)return;
+   const category=prompt("Category:",record.Category||"");if(category===null)return;
+   const description=prompt("Description:",record.Description||"");if(description===null)return;
+   const priceText=prompt("Price:",String(record.price??0));if(priceText===null)return;
+   const price=Number(priceText);if(!Number.isSafeInteger(price)||price<0){say("Invalid price. Enter a whole number.");return;}
+   const merchantId=prompt("Merchant Document ID:",record.Marchant||"");if(merchantId===null)return;
    const available=confirm("OK = Available, Cancel = Unavailable");
-   await updateDoc(doc(db,"products",id),{
-    ProductName:name.trim(),Category:category.trim(),Description:description.trim(),
-    price,Marchant:merchantId.trim(),available
-   });
+   await updateDoc(doc(db,"products",id),{ProductName:name.trim(),Category:category.trim(),Description:description.trim(),price,Marchant:merchantId.trim(),available});
   }
-  say("Record updated successfully."); await loadDashboard();
+  say("Record updated successfully.");await loadDashboard();
  }catch(error){say("Update error: "+error.message);}
 }
-
 async function removeRecord(id,type){
  const collectionName=type==="merchant"?"merchants":"products";
- const warning=type==="merchant"
-  ?"Delete this merchant? Its products will NOT be deleted."
-  :"Delete this product?";
+ const warning=type==="merchant"?"Delete this merchant? Its products will NOT be deleted.":"Delete this product?";
  if(!confirm(warning))return;
- try{
-  await deleteDoc(doc(db,collectionName,id));
-  say("Record deleted."); await loadDashboard();
- }catch(error){say("Delete error: "+error.message);}
+ try{await deleteDoc(doc(db,collectionName,id));say("Record deleted.");await loadDashboard();}
+ catch(error){say("Delete error: "+error.message);}
 }
 </script>
 </body>
