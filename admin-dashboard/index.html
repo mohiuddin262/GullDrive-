@@ -115,6 +115,7 @@
       font-size: 13px;
       display: none;
       overflow-wrap: anywhere;
+      line-height: 1.5;
     }
 
     .error {
@@ -194,11 +195,13 @@
   <div id="loginScreen" class="login-wrapper">
     <div class="login-box">
       <h2>GullDrive Admin</h2>
+
       <p style="text-align:center;color:#667085;">
         Secure Administrator Login
       </p>
 
       <form id="loginForm">
+
         <label>Email Address</label>
         <input
           type="email"
@@ -217,10 +220,14 @@
           required
         >
 
-        <button type="submit" id="loginButton"
-          class="primary login-button">
+        <button
+          type="submit"
+          id="loginButton"
+          class="primary login-button"
+        >
           Login
         </button>
+
       </form>
 
       <div id="loginMessage" class="message error"></div>
@@ -238,7 +245,9 @@
 
       <div>
         <span>Rawalpindi & Islamabad</span>
-        <button id="logoutButton" class="logout">Logout</button>
+        <button id="logoutButton" class="logout">
+          Logout
+        </button>
       </div>
     </header>
 
@@ -251,22 +260,27 @@
       </div>
 
       <div class="stats">
+
         <div class="card">
           <p>Total Riders</p>
           <h2>—</h2>
         </div>
+
         <div class="card">
           <p>Pending Approvals</p>
           <h2>—</h2>
         </div>
+
         <div class="card">
           <p>Total Customers</p>
           <h2>—</h2>
         </div>
+
         <div class="card">
           <p>Today's Rides</p>
           <h2>—</h2>
         </div>
+
       </div>
 
       <div class="tabs">
@@ -282,7 +296,9 @@
         <div class="panel">
           <h2>Welcome to GullDrive</h2>
           <p>Manage GullDrive operations from this dashboard.</p>
-          <p><span class="status">Firebase connected after login</span></p>
+          <p>
+            <span class="status">Firebase connected after login</span>
+          </p>
         </div>
       </section>
 
@@ -339,9 +355,11 @@
     </main>
 
     <footer>GullDrive © 2026 | Admin Dashboard</footer>
+
   </div>
 
   <script type="module">
+
     import { initializeApp }
       from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
@@ -358,7 +376,9 @@
       getDoc
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
+
     // GULLDRIVE FIREBASE CONFIGURATION
+
     const firebaseConfig = {
       apiKey: "AIzaSyAcf5j3ndRazKbC0dTHnwaQx8tUBzAOnSs",
       authDomain: "gulldrive-58400.firebaseapp.com",
@@ -369,15 +389,24 @@
       measurementId: "G-CMEV1Z1Y38"
     };
 
+
+    // INITIALIZE FIREBASE
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+
+    // HTML ELEMENTS
 
     const loginScreen = document.getElementById("loginScreen");
     const dashboardScreen = document.getElementById("dashboardScreen");
     const loginForm = document.getElementById("loginForm");
     const loginButton = document.getElementById("loginButton");
     const loginMessage = document.getElementById("loginMessage");
+
+
+    // MESSAGE FUNCTIONS
 
     function showMessage(message, type = "error") {
       loginMessage.textContent = message;
@@ -389,6 +418,9 @@
       loginMessage.style.display = "none";
     }
 
+
+    // SCREEN FUNCTIONS
+
     function showLogin() {
       loginScreen.classList.remove("hidden");
       dashboardScreen.classList.add("hidden");
@@ -399,98 +431,203 @@
       dashboardScreen.classList.remove("hidden");
     }
 
+
+    // ADMIN VERIFICATION
+    // Checks UID, active Boolean and role.
+
     async function verifyAdmin(user) {
+
       const adminRef = doc(db, "admins", user.uid);
-      const adminSnapshot = await getDoc(adminRef);
+
+      let adminSnapshot;
+
+      try {
+        adminSnapshot = await getDoc(adminRef);
+      } catch (error) {
+
+        if (error.code === "permission-denied") {
+          throw new Error(
+            "Firestore permission denied. Check admins read rules. " +
+            "Code: " + error.code
+          );
+        }
+
+        throw new Error(
+          "Could not read admin document. " +
+          error.code + ": " + error.message
+        );
+      }
 
       if (!adminSnapshot.exists()) {
-        return false;
+        throw new Error(
+          "Admin document not found at admins/" + user.uid
+        );
       }
 
       const adminData = adminSnapshot.data();
-      return adminData.active === true;
+
+      if (adminData.active !== true) {
+        throw new Error(
+          "Admin active value is not Boolean true. " +
+          "Current value: " + String(adminData.active) +
+          " | Type: " + typeof adminData.active
+        );
+      }
+
+      const role = typeof adminData.role === "string"
+        ? adminData.role.trim().toLowerCase()
+        : "";
+
+      if (role !== "admin") {
+        throw new Error(
+          "Admin role is incorrect. Expected: admin. " +
+          "Current role: " + String(adminData.role)
+        );
+      }
+
+      return true;
     }
 
+
+    // LOGIN FORM
+
     loginForm.addEventListener("submit", async (event) => {
+
       event.preventDefault();
+
       hideMessage();
+
       loginButton.disabled = true;
       loginButton.textContent = "Checking...";
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+      const email = document
+        .getElementById("email")
+        .value.trim();
+
+      const password = document
+        .getElementById("password")
+        .value;
 
       try {
-        const result = await signInWithEmailAndPassword(
+
+        await signInWithEmailAndPassword(
           auth,
           email,
           password
         );
 
-        const allowed = await verifyAdmin(result.user);
+        // onAuthStateChanged will verify admin access.
 
-        if (!allowed) {
-          await signOut(auth);
-          showMessage(
-            "Access denied. This account is not an authorized GullDrive admin."
-          );
-        }
       } catch (error) {
+
         console.error("Login error:", error);
-        showMessage("Login failed: " + error.message);
-      } finally {
+
+        showMessage(
+          "Login failed: " +
+          error.code + " - " + error.message
+        );
+
         loginButton.disabled = false;
         loginButton.textContent = "Login";
       }
+
     });
 
+
+    // AUTHENTICATION STATE AND ADMIN VERIFICATION
+
     onAuthStateChanged(auth, async (user) => {
+
       if (!user) {
+
         showLogin();
+
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+
         return;
       }
 
-      try {
-        const allowed = await verifyAdmin(user);
+      loginButton.disabled = true;
+      loginButton.textContent = "Verifying admin...";
 
-        if (allowed) {
-          showDashboard();
-        } else {
-          await signOut(auth);
-          showLogin();
-          showMessage("Admin permission not found or inactive.");
-        }
+      try {
+
+        await verifyAdmin(user);
+
+        showDashboard();
+
       } catch (error) {
+
         console.error("Admin verification error:", error);
-        await signOut(auth);
+
         showLogin();
+
         showMessage(
-          "Could not verify admin access. Check Firestore setup and rules."
+          "ADMIN VERIFICATION FAILED: " + error.message
         );
+
+        try {
+          await signOut(auth);
+        } catch (signOutError) {
+          console.error("Sign out error:", signOutError);
+        }
+
+      } finally {
+
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+
       }
+
     });
+
+
+    // LOGOUT
 
     document.getElementById("logoutButton")
       .addEventListener("click", async () => {
-        await signOut(auth);
+
+        try {
+          await signOut(auth);
+          showLogin();
+          hideMessage();
+        } catch (error) {
+          console.error("Logout error:", error);
+          alert("Logout failed: " + error.message);
+        }
+
       });
 
-    document.querySelectorAll(".tabs button").forEach((button) => {
-      button.addEventListener("click", () => {
-        const sectionId = button.dataset.section;
 
-        document.querySelectorAll(".section").forEach((section) => {
-          section.classList.remove("active");
+    // DASHBOARD TABS
+
+    document.querySelectorAll(".tabs button")
+      .forEach((button) => {
+
+        button.addEventListener("click", () => {
+
+          const sectionId = button.dataset.section;
+
+          document.querySelectorAll(".section")
+            .forEach((section) => {
+              section.classList.remove("active");
+            });
+
+          document.querySelectorAll(".tabs button")
+            .forEach((tab) => {
+              tab.classList.remove("active");
+            });
+
+          document.getElementById(sectionId)
+            .classList.add("active");
+
+          button.classList.add("active");
+
         });
 
-        document.querySelectorAll(".tabs button").forEach((tab) => {
-          tab.classList.remove("active");
-        });
-
-        document.getElementById(sectionId).classList.add("active");
-        button.classList.add("active");
       });
-    });
+
   </script>
 
 </body>
