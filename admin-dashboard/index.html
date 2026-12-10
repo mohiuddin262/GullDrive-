@@ -7,392 +7,507 @@
 <title>GullDrive Admin Dashboard</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172033}
-header{background:#102b50;color:white;padding:17px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-header h1{margin:0;font-size:22px}
-.container{max-width:1200px;margin:auto;padding:16px}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#202938}
+header{background:#123d32;color:white;padding:18px}
+header h2{margin:0}
+main{max-width:1100px;margin:auto;padding:16px}
+.panel,.card{background:white;border-radius:10px;padding:16px;margin-bottom:15px;box-shadow:0 2px 8px #0000000c}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #ccd3dc;border-radius:7px;font-size:15px}
+button{padding:11px 15px;border:0;border-radius:7px;background:#176b50;color:white;font-size:14px;margin:4px;cursor:pointer}
+button.danger{background:#b83232}
+button.secondary{background:#536477}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+nav button{background:#dce8e2;color:#123d32}
+nav button.selected{background:#176b50;color:white}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.card strong{font-size:25px;display:block;margin-top:8px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e5e8ed;font-size:13px}
+.table-wrap{overflow-x:auto}
 .hidden{display:none!important}
-.login-wrapper{min-height:90vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.login-box{background:white;padding:25px;border-radius:12px;width:100%;max-width:400px;box-shadow:0 3px 15px #0001}
-.login-box h2{text-align:center;color:#102b50}
-input{padding:12px;border:1px solid #ccd5e0;border-radius:7px;width:100%;margin:8px 0 14px;font-size:15px}
-button{border:0;padding:11px 14px;border-radius:7px;background:#e5edf7;color:#102b50;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6}
-.primary,.active{background:#1769c2;color:white}
-.login-button{width:100%}
-.logout{background:#d94343;color:white}
-.message{padding:12px;margin-top:12px;border-radius:7px;display:none;overflow-wrap:anywhere;font-size:13px}
-.error{background:#ffe5e5;color:#a40000}
-.notice{background:#fff4d6;padding:12px;border-radius:8px;margin:15px 0;font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
-.card,.panel{background:white;padding:16px;border-radius:10px;box-shadow:0 2px 8px #0001}
-.card p{color:#667085;margin:0 0 9px}
-.card h2{margin:0;color:#102b50;font-size:26px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
-.section{display:none}
-.section.active{display:block}
-.panel{margin-top:12px}
-.panel h2{font-size:19px;margin-top:0}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.toolbar input{flex:1;min-width:180px;margin:0}
-.table-wrap{overflow-x:auto;margin-top:14px}
-table{border-collapse:collapse;width:100%;font-size:13px;background:white}
-th,td{padding:10px;border:1px solid #e2e7ee;text-align:left;vertical-align:top;max-width:260px;overflow-wrap:anywhere}
-th{background:#edf3fa}
-.info{color:#667085;font-size:13px;margin-top:10px}
-footer{text-align:center;padding:25px;color:#667085;font-size:12px}
-@media(max-width:500px){.container{padding:11px}header h1{font-size:19px}}
+.status{padding:10px;border-radius:7px;background:#edf4ef;margin:10px 0}
+h3{margin-top:5px}
+label{font-size:14px;font-weight:bold}
+small{color:#64748b}
 </style>
 </head>
 <body>
+<header>
+<h2>GullDrive Admin Dashboard</h2>
+<small style="color:white">Management Control Panel</small>
+</header>
 
-<div id="loginScreen" class="login-wrapper">
- <div class="login-box">
-  <h2>GullDrive Admin</h2>
-  <p style="text-align:center;color:#667085">Administrator Login</p>
-  <form id="loginForm">
-   <label>Email Address</label>
-   <input id="email" type="email" placeholder="Admin email" required>
-   <label>Password</label>
-   <input id="password" type="password" placeholder="Admin password" required>
-   <button id="loginButton" class="primary login-button" type="submit">Login</button>
-  </form>
-  <div id="loginMessage" class="message error"></div>
- </div>
+<main>
+<section id="loginBox" class="panel">
+<h3>Admin Login</h3>
+<label>Email</label>
+<input id="email" type="email" placeholder="Admin email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="loginMessage"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<strong id="adminEmail"></strong>
+<button id="logoutBtn" class="danger">Logout</button>
 </div>
 
-<div id="dashboardScreen" class="hidden">
- <header>
-  <div>
-   <h1>GullDrive Admin</h1>
-   <small>Management Dashboard</small>
-  </div>
-  <div>
-   <small>Rawalpindi &amp; Islamabad</small>
-   <button id="logoutButton" class="logout">Logout</button>
-  </div>
- </header>
+<div id="message" class="status">Dashboard ready.</div>
 
- <main class="container">
-  <div class="notice">
-   <strong>Admin Dashboard:</strong>
-   Data is displayed from your Firestore collections. This version is read-only.
-  </div>
-
-  <div class="stats">
-   <div class="card"><p>Total Customers</p><h2 id="countUsers">—</h2></div>
-   <div class="card"><p>Total Riders</p><h2 id="countRiders">—</h2></div>
-   <div class="card"><p>Total Merchants</p><h2 id="countMerchants">—</h2></div>
-   <div class="card"><p>Total Products</p><h2 id="countProducts">—</h2></div>
-   <div class="card"><p>Total Orders</p><h2 id="countOrders">—</h2></div>
-   <div class="card"><p>Total Rides</p><h2 id="countRides">—</h2></div>
-  </div>
-
-  <div class="tabs">
-   <button class="active" data-section="overview">Overview</button>
-   <button data-section="users">Users</button>
-   <button data-section="riders">Riders</button>
-   <button data-section="merchants">Merchants</button>
-   <button data-section="products">Products</button>
-   <button data-section="orders">Orders</button>
-   <button data-section="rides">Rides</button>
-   <button data-section="payments">Payments</button>
-   <button data-section="admins">Admins</button>
-   <button data-section="settings">Settings</button>
-  </div>
-
-  <section id="overview" class="section active">
-   <div class="panel">
-    <h2>Welcome to GullDrive</h2>
-    <p>Use the sections above to view your Firebase records.</p>
-    <p class="info">Press Refresh to load the latest Firestore data.</p>
-    <button class="primary" id="refreshAll">Refresh All Data</button>
-    <div id="overviewMessage" class="info"></div>
-   </div>
-  </section>
-
-  <section id="users" class="section"><div class="panel"><h2>Customers / Users</h2><div id="content-users"></div></div></section>
-  <section id="riders" class="section"><div class="panel"><h2>Riders</h2><div id="content-riders"></div></div></section>
-  <section id="merchants" class="section"><div class="panel"><h2>Merchants</h2><div id="content-merchants"></div></div></section>
-  <section id="products" class="section"><div class="panel"><h2>Products / Listings</h2><div id="content-products"></div></div></section>
-  <section id="orders" class="section"><div class="panel"><h2>Orders</h2><div id="content-orders"></div></div></section>
-  <section id="rides" class="section"><div class="panel"><h2>Rides</h2><div id="content-rides"></div></div></section>
-  <section id="payments" class="section"><div class="panel"><h2>Payments</h2><div id="content-payments"></div></div></section>
-  <section id="admins" class="section"><div class="panel"><h2>Admins</h2><div id="content-admins"></div></div></section>
-  <section id="settings" class="section"><div class="panel"><h2>Settings</h2><div id="content-settings"></div></div></section>
- </main>
- <footer>GullDrive © 2026 | Admin Dashboard</footer>
+<div class="cards">
+<div class="card">Customers<strong id="customerCount">0</strong></div>
+<div class="card">Riders<strong id="riderCount">0</strong></div>
+<div class="card">Merchants<strong id="merchantCount">0</strong></div>
+<div class="card">Products<strong id="productCount">0</strong></div>
+<div class="card">Orders<strong id="orderCount">0</strong></div>
+<div class="card">Rides<strong id="rideCount">0</strong></div>
 </div>
+
+<nav id="tabs">
+<button class="selected" data-tab="overview">Overview</button>
+<button data-tab="users">Users</button>
+<button data-tab="riders">Riders</button>
+<button data-tab="merchants">Merchants</button>
+<button data-tab="products">Products</button>
+<button data-tab="orders">Orders</button>
+<button data-tab="rides">Rides</button>
+<button data-tab="payments">Payments</button>
+<button data-tab="admins">Admins</button>
+<button data-tab="settings">Settings</button>
+</nav>
+
+<section id="overview" class="panel">
+<h3>Overview</h3>
+<p>Welcome to GullDrive Admin Dashboard.</p>
+<p>Use the tabs above to manage your app data.</p>
+</section>
+
+<section id="users" class="panel hidden">
+<h3>Customers</h3><div id="usersTable"></div>
+</section>
+
+<section id="riders" class="panel hidden">
+<h3>Riders</h3><div id="ridersTable"></div>
+</section>
+
+<section id="merchants" class="panel hidden">
+<h3>Add New Merchant</h3>
+<form id="merchantForm">
+<label>Merchant Name</label>
+<input id="mName" required placeholder="Merchant name">
+<label>Owner Name</label>
+<input id="mOwner" placeholder="Owner name">
+<label>Phone</label>
+<input id="mPhone" placeholder="Phone number">
+<label>Address</label>
+<input id="mAddress" placeholder="Shop address">
+<label>Category</label>
+<input id="mCategory" placeholder="Grocery / Restaurant">
+<label>Description</label>
+<textarea id="mDescription" placeholder="Description"></textarea>
+<label><input id="mActive" type="checkbox" checked style="width:auto"> Active</label>
+<label><input id="mApproved" type="checkbox" style="width:auto"> Approved</label>
+<button type="submit">Add Merchant</button>
+</form>
+<hr>
+<h3>Merchant List</h3>
+<div id="merchantsTable"></div>
+</section>
+
+<section id="products" class="panel hidden">
+<h3>Add New Product</h3>
+<form id="productForm">
+<label>Product Name</label>
+<input id="pName" required placeholder="Product name">
+<label>Category</label>
+<input id="pCategory" placeholder="Category">
+<label>Description</label>
+<textarea id="pDescription" placeholder="Product description"></textarea>
+<label>Merchant</label>
+<select id="pMerchant" required>
+<option value="">Select Merchant</option>
+</select>
+<label>Price (Rs.)</label>
+<input id="pPrice" type="number" min="0" step="1" required placeholder="250">
+<label><input id="pAvailable" type="checkbox" checked style="width:auto"> Available</label>
+<button type="submit">Add Product</button>
+</form>
+<hr>
+<h3>Product List</h3>
+<div id="productsTable"></div>
+</section>
+
+<section id="orders" class="panel hidden">
+<h3>Orders</h3><div id="ordersTable"></div>
+</section>
+
+<section id="rides" class="panel hidden">
+<h3>Rides</h3><div id="ridesTable"></div>
+</section>
+
+<section id="payments" class="panel hidden">
+<h3>Payments</h3><div id="paymentsTable"></div>
+</section>
+
+<section id="admins" class="panel hidden">
+<h3>Admins</h3><div id="adminsTable"></div>
+</section>
+
+<section id="settings" class="panel hidden">
+<h3>Settings</h3>
+<p>GullDrive Firebase Admin Dashboard.</p>
+<p>Only an active admin account can access this dashboard.</p>
+</section>
+</section>
+</main>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {
- getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+ getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
- getFirestore,doc,getDocFromServer,collection,getDocs,query,limit
+ getFirestore, doc, getDoc, collection, getDocs, query, limit,
+ addDoc, updateDoc, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-const firebaseConfig={
- apiKey:"AIzaSyAcf5j3ndRazKbC0dTHnwaQx8tUBzAOnSs",
- authDomain:"gulldrive-58400.firebaseapp.com",
- projectId:"gulldrive-58400",
- storageBucket:"gulldrive-58400.firebasestorage.app",
- messagingSenderId:"1020865725879",
- appId:"1:1020865725879:web:31445061466257a1889432",
- measurementId:"G-CMEV1Z1Y38"
+const firebaseConfig = {
+ apiKey: "AIzaSyAcf5j3ndRazKbC0dTHnwaQx8tUBzAOnSs",
+ authDomain: "gulldrive-58400.firebaseapp.com",
+ projectId: "gulldrive-58400",
+ storageBucket: "gulldrive-58400.firebasestorage.app",
+ messagingSenderId: "1020865725879",
+ appId: "1:1020865725879:web:31445061466257a1889432",
+ measurementId: "G-CMEV1Z1Y38"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-const names={
- users:"Customers",
- riders:"Riders",
- merchants:"Merchants",
- products:"Products",
- orders:"Orders",
- rides:"Rides",
- payments:"Payments",
- admins:"Admins",
- settings:"Settings"
-};
+const $ = id => document.getElementById(id);
+let merchantRecords = [];
+let productRecords = [];
 
-const counts={
- users:"countUsers",
- riders:"countRiders",
- merchants:"countMerchants",
- products:"countProducts",
- orders:"countOrders",
- rides:"countRides"
-};
-
-const loginScreen=document.getElementById("loginScreen");
-const dashboardScreen=document.getElementById("dashboardScreen");
-const loginMessage=document.getElementById("loginMessage");
-const loginButton=document.getElementById("loginButton");
-
-function message(text){
- loginMessage.textContent=text;
- loginMessage.style.display="block";
-}
-function hideMessage(){
- loginMessage.style.display="none";
-}
-function showLogin(){
- loginScreen.classList.remove("hidden");
- dashboardScreen.classList.add("hidden");
-}
-function showDashboard(){
- loginScreen.classList.add("hidden");
- dashboardScreen.classList.remove("hidden");
-}
-function setBusy(value,label="Login"){
- loginButton.disabled=value;
- loginButton.textContent=label;
+function say(message){
+ $("message").textContent = message;
 }
 
-async function verifyAdmin(user){
- const ref=doc(db,"admins",user.uid);
- const snap=await getDocFromServer(ref);
-
- if(!snap.exists()){
-  throw new Error("admins document nahi mila. Authentication UID aur document ID same honi chahiye.");
- }
-
- const data=snap.data();
- const role=String(data.role||"").trim().toLowerCase();
-
- if(data.active!==true){
-  throw new Error("Admin document mein active ki Boolean value true honi chahiye.");
- }
- if(role!=="admin"){
-  throw new Error("Admin document mein role ki String value admin honi chahiye.");
- }
- return true;
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[ch]));
 }
 
-document.getElementById("loginForm").addEventListener("submit",async(e)=>{
- e.preventDefault();
- hideMessage();
- setBusy(true,"Signing in...");
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- try{
-  await signInWithEmailAndPassword(auth,email,password);
- }catch(err){
-  message("Login failed: "+(err.code||"error")+" — "+(err.message||""));
-  setBusy(false);
- }
-});
-
-let checking=false;
-
-onAuthStateChanged(auth,async(user)=>{
- if(checking)return;
- if(!user){
-  showLogin();
-  setBusy(false);
+function makeTable(containerId, headers, rows){
+ const container = $(containerId);
+ if(!rows.length){
+  container.textContent = "No records found.";
   return;
  }
- checking=true;
- setBusy(true,"Verifying admin...");
- try{
-  await verifyAdmin(user);
-  hideMessage();
-  showDashboard();
-  await loadAll();
- }catch(err){
-  showLogin();
-  message("Admin verification failed: "+(err.message||String(err)));
-  try{await signOut(auth);}catch(e){console.error(e);}
- }finally{
-  checking=false;
-  setBusy(false);
- }
-});
-
-document.getElementById("logoutButton").addEventListener("click",async()=>{
- await signOut(auth);
-});
-
-function displayValue(value){
- if(value===null)return "null";
- if(value===undefined)return "";
- if(value instanceof Date)return value.toLocaleString();
- if(typeof value==="object"){
-  if(value.toDate && typeof value.toDate==="function"){
-   return value.toDate().toLocaleString();
-  }
-  if(value.path && typeof value.path==="string")return value.path;
-  return JSON.stringify(value,(key,val)=>{
-   if(val && typeof val==="object" && val.seconds!==undefined && val.nanoseconds!==undefined){
-    return new Date(val.seconds*1000).toISOString();
-   }
-   return val;
-  });
- }
- return String(value);
-}
-
-function renderTable(name,docs){
- const target=document.getElementById("content-"+name);
- if(!target)return;
-
- if(!docs.length){
-  target.innerHTML='<p class="info">Is collection mein abhi koi record nahi mila.</p>';
-  return;
- }
-
- const allFields=new Set(["Document ID"]);
- docs.forEach(item=>{
-  Object.keys(item.data).forEach(field=>allFields.add(field));
- });
- const fields=Array.from(allFields);
-
- const toolbar=document.createElement("div");
- toolbar.className="toolbar";
-
- const search=document.createElement("input");
- search.type="search";
- search.placeholder="Search "+names[name]+" records...";
-
- const refresh=document.createElement("button");
- refresh.className="primary";
- refresh.textContent="Refresh";
-
- const info=document.createElement("p");
- info.className="info";
- info.textContent=docs.length+" record(s) loaded. Maximum 100 records per collection.";
-
- const wrap=document.createElement("div");
- wrap.className="table-wrap";
-
- const table=document.createElement("table");
- const thead=document.createElement("thead");
- const headRow=document.createElement("tr");
-
- fields.forEach(field=>{
-  const th=document.createElement("th");
-  th.textContent=field;
-  headRow.appendChild(th);
- });
- thead.appendChild(headRow);
- table.appendChild(thead);
-
- const tbody=document.createElement("tbody");
-
- docs.forEach(item=>{
-  const tr=document.createElement("tr");
-  fields.forEach(field=>{
-   const td=document.createElement("td");
-   const value=field==="Document ID"?item.id:item.data[field];
-   td.textContent=displayValue(value);
+ const table = document.createElement("table");
+ table.innerHTML = "<thead><tr>"+headers.map(h=>"<th>"+safe(h)+"</th>").join("")+"</tr></thead>";
+ const body = document.createElement("tbody");
+ rows.forEach(row=>{
+  const tr = document.createElement("tr");
+  row.forEach(cell=>{
+   const td = document.createElement("td");
+   if(cell instanceof HTMLElement) td.appendChild(cell);
+   else td.textContent = String(cell ?? "");
    tr.appendChild(td);
   });
-  tbody.appendChild(tr);
+  body.appendChild(tr);
  });
-
- table.appendChild(tbody);
+ table.appendChild(body);
+ container.innerHTML = "";
+ const wrap = document.createElement("div");
+ wrap.className = "table-wrap";
  wrap.appendChild(table);
+ container.appendChild(wrap);
+}
 
- search.addEventListener("input",()=>{
-  const term=search.value.toLowerCase();
-  Array.from(tbody.rows).forEach(row=>{
-   row.style.display=row.textContent.toLowerCase().includes(term)?"":"none";
-  });
- });
-
- refresh.addEventListener("click",()=>loadCollection(name));
-
- toolbar.append(search,refresh);
- target.replaceChildren(toolbar,info,wrap);
+function actionButtons(id, type){
+ const wrap = document.createElement("div");
+ const edit = document.createElement("button");
+ edit.textContent = "Edit";
+ edit.onclick = ()=>editRecord(id,type);
+ const del = document.createElement("button");
+ del.textContent = "Delete";
+ del.className = "danger";
+ del.onclick = ()=>removeRecord(id,type);
+ wrap.append(edit,del);
+ return wrap;
 }
 
 async function loadCollection(name){
- const target=document.getElementById("content-"+name);
- target.innerHTML='<p class="info">Loading '+names[name]+'...</p>';
+ const result = await getDocs(query(collection(db,name),limit(100)));
+ return result.docs.map(d=>({id:d.id,...d.data()}));
+}
 
+async function loadDashboard(){
  try{
-  const q=query(collection(db,name),limit(100));
-  const snap=await getDocs(q);
-  const docs=snap.docs.map(d=>({id:d.id,data:d.data()}));
-  renderTable(name,docs);
+  const names = ["users","riders","merchants","products","orders","rides","payments","admins"];
+  const data = {};
+  await Promise.all(names.map(async name=>{
+   data[name] = await loadCollection(name);
+  }));
 
-  if(counts[name]){
-   document.getElementById(counts[name]).textContent=snap.size;
-  }
-  return snap.size;
- }catch(err){
-  console.error("Collection error:",name,err);
-  target.innerHTML="";
-  const p=document.createElement("p");
-  p.className="info";
-  p.textContent="Data load nahi hua: "+(err.code||"error")+" — "+(err.message||"Firestore Rules ya collection access check karein.");
-  target.appendChild(p);
-  if(counts[name])document.getElementById(counts[name]).textContent="Error";
-  return null;
+  $("customerCount").textContent = data.users.length;
+  $("riderCount").textContent = data.riders.length;
+  $("merchantCount").textContent = data.merchants.length;
+  $("productCount").textContent = data.products.length;
+  $("orderCount").textContent = data.orders.length;
+  $("rideCount").textContent = data.rides.length;
+
+  merchantRecords = data.merchants;
+  productRecords = data.products;
+
+  makeTable("usersTable",["Document ID","Name","Phone"],data.users.map(x=>[
+   x.id,x.name||"",x.phone||""
+  ]));
+
+  makeTable("ridersTable",["Document ID","Name","Phone","Vehicle"],data.riders.map(x=>[
+   x.id,x.name||"",x.phone||"",x.vehicleType||""
+  ]));
+
+  makeTable("ordersTable",["Document ID","Customer ID","Rider ID","Status"],data.orders.map(x=>[
+   x.id,x.customerId||"",x.riderId||"",x.status||""
+  ]));
+
+  makeTable("ridesTable",["Document ID","Customer ID","Rider ID","Status"],data.rides.map(x=>[
+   x.id,x.customerId||"",x.riderId||"",x.status||""
+  ]));
+
+  makeTable("paymentsTable",["Document ID","Customer ID","Amount","Status"],data.payments.map(x=>[
+   x.id,x.customerId||"",x.amount??"",x.status||""
+  ]));
+
+  makeTable("adminsTable",["Document ID","Role","Active"],data.admins.map(x=>[
+   x.id,x.role||"",String(x.active??false)
+  ]));
+
+  renderMerchants();
+  renderProducts();
+  say("Data loaded successfully.");
+ }catch(error){
+  say("Data loading error: "+error.message);
  }
 }
 
-async function loadAll(){
- const overview=document.getElementById("overviewMessage");
- overview.textContent="Loading Firestore data...";
- await Promise.all(Object.keys(names).map(name=>loadCollection(name)));
- overview.textContent="Data loading attempt complete. Kisi collection par permission error aaye to uski Firestore Rules check karni hongi.";
+function renderMerchants(){
+ const rows = merchantRecords.map(m=>[
+  m.id,
+  m.MarchantName||"",
+  m["Owner Name"]||"",
+  m.Phone||"",
+  m.category||"",
+  m.active ? "Active":"Inactive",
+  m.approved ? "Approved":"Pending",
+  actionButtons(m.id,"merchant")
+ ]);
+ makeTable("merchantsTable",
+ ["Document ID","Merchant Name","Owner","Phone","Category","Active","Approval","Actions"],rows);
+
+ const select = $("pMerchant");
+ select.innerHTML = '<option value="">Select Merchant</option>';
+ merchantRecords.forEach(m=>{
+  const option = document.createElement("option");
+  option.value = m.id;
+  option.textContent = (m.MarchantName||"Merchant")+" — "+m.id;
+  select.appendChild(option);
+ });
 }
 
-document.getElementById("refreshAll").addEventListener("click",loadAll);
+function renderProducts(){
+ const rows = productRecords.map(p=>[
+  p.id,
+  p.ProductName||"",
+  p.Category||"",
+  p.Marchant||"",
+  p.price??"",
+  p.available ? "Available":"Unavailable",
+  actionButtons(p.id,"product")
+ ]);
+ makeTable("productsTable",
+ ["Document ID","Product","Category","Merchant Document ID","Price","Availability","Actions"],rows);
+}
 
-document.querySelectorAll(".tabs button").forEach(button=>{
- button.addEventListener("click",()=>{
-  document.querySelectorAll(".section").forEach(section=>section.classList.remove("active"));
-  document.querySelectorAll(".tabs button").forEach(tab=>tab.classList.remove("active"));
-  document.getElementById(button.dataset.section).classList.add("active");
-  button.classList.add("active");
- });
+$("loginBtn").onclick = async ()=>{
+ $("loginMessage").textContent = "Logging in...";
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+ }catch(error){
+  $("loginMessage").textContent = "Login error: "+error.message;
+ }
+};
+
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  $("loginBox").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  return;
+ }
+ try{
+  const adminDoc = await getDoc(doc(db,"admins",user.uid));
+  if(!adminDoc.exists() || adminDoc.data().active !== true || adminDoc.data().role !== "admin"){
+   await signOut(auth);
+   $("loginMessage").textContent = "Access denied. Active Admin account required.";
+   return;
+  }
+  $("loginBox").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("adminEmail").textContent = "Admin: "+user.email;
+  await loadDashboard();
+ }catch(error){
+  $("loginMessage").textContent = "Admin verification error: "+error.message;
+  await signOut(auth);
+ }
 });
+
+$("logoutBtn").onclick = ()=>signOut(auth);
+
+$("tabs").addEventListener("click",event=>{
+ const button = event.target.closest("button[data-tab]");
+ if(!button) return;
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.remove("selected"));
+ button.classList.add("selected");
+ document.querySelectorAll("#dashboard section[id]").forEach(s=>s.classList.add("hidden"));
+ $(button.dataset.tab).classList.remove("hidden");
+});
+
+$("merchantForm").onsubmit = async event=>{
+ event.preventDefault();
+ try{
+  await addDoc(collection(db,"merchants"),{
+   MarchantName:$("mName").value.trim(),
+   "Owner Name":$("mOwner").value.trim(),
+   Phone:$("mPhone").value.trim(),
+   address:$("mAddress").value.trim(),
+   category:$("mCategory").value.trim(),
+   description:$("mDescription").value.trim(),
+   active:$("mActive").checked,
+   approved:$("mApproved").checked,
+   createdAt:serverTimestamp()
+  });
+  event.target.reset();
+  $("mActive").checked = true;
+  say("Merchant added successfully.");
+  await loadDashboard();
+ }catch(error){
+  say("Merchant add error: "+error.message);
+ }
+};
+
+$("productForm").onsubmit = async event=>{
+ event.preventDefault();
+ const price = Number($("pPrice").value);
+ if(!Number.isSafeInteger(price) || price < 0){
+  say("Price must be a whole number.");
+  return;
+ }
+ try{
+  if(!$("pMerchant").value){
+   say("Please select a Merchant.");
+   return;
+  }
+  await addDoc(collection(db,"products"),{
+   ProductName:$("pName").value.trim(),
+   Category:$("pCategory").value.trim(),
+   Description:$("pDescription").value.trim(),
+   Marchant:$("pMerchant").value,
+   price:price,
+   available:$("pAvailable").checked
+  });
+  event.target.reset();
+  $("pAvailable").checked = true;
+  say("Product added successfully.");
+  await loadDashboard();
+ }catch(error){
+  say("Product add error: "+error.message);
+ }
+};
+
+async function editRecord(id,type){
+ try{
+  const isMerchant = type==="merchant";
+  const records = isMerchant ? merchantRecords : productRecords;
+  const record = records.find(x=>x.id===id);
+  if(!record) return;
+
+  if(isMerchant){
+   const name = prompt("Merchant Name:",record.MarchantName||"");
+   if(name===null) return;
+   const owner = prompt("Owner Name:",record["Owner Name"]||"");
+   if(owner===null) return;
+   const phone = prompt("Phone:",record.Phone||"");
+   if(phone===null) return;
+   const address = prompt("Address:",record.address||"");
+   if(address===null) return;
+   const category = prompt("Category:",record.category||"");
+   if(category===null) return;
+   const description = prompt("Description:",record.description||"");
+   if(description===null) return;
+   const active = confirm("OK = Active, Cancel = Inactive");
+   const approved = confirm("OK = Approved, Cancel = Pending");
+   await updateDoc(doc(db,"merchants",id),{
+    MarchantName:name.trim(),
+    "Owner Name":owner.trim(),
+    Phone:phone.trim(),
+    address:address.trim(),
+    category:category.trim(),
+    description:description.trim(),
+    active,
+    approved
+   });
+  }else{
+   const name = prompt("Product Name:",record.ProductName||"");
+   if(name===null) return;
+   const category = prompt("Category:",record.Category||"");
+   if(category===null) return;
+   const description = prompt("Description:",record.Description||"");
+   if(description===null) return;
+   const priceText = prompt("Price:",String(record.price??0));
+   if(priceText===null) return;
+   const price = Number(priceText);
+   if(!Number.isSafeInteger(price)||price<0){
+    say("Invalid price. Enter a whole number.");
+    return;
+   }
+   const merchantId = prompt("Merchant Document ID:",record.Marchant||"");
+   if(merchantId===null) return;
+   const available = confirm("OK = Available, Cancel = Unavailable");
+   await updateDoc(doc(db,"products",id),{
+    ProductName:name.trim(),
+    Category:category.trim(),
+    Description:description.trim(),
+    price,
+    Marchant:merchantId.trim(),
+    available
+   });
+  }
+  say("Record updated successfully.");
+  await loadDashboard();
+ }catch(error){
+  say("Update error: "+error.message);
+ }
+}
+
+async function removeRecord(id,type){
+ const collectionName = type==="merchant" ? "merchants":"products";
+ const warning = type==="merchant"
+  ? "Delete this merchant? Its products will NOT be deleted."
+  : "Delete this product?";
+ if(!confirm(warning)) return;
+ try{
+  await deleteDoc(doc(db,collectionName,id));
+  say("Record deleted.");
+  await loadDashboard();
+ }catch(error){
+  say("Delete error: "+error.message);
+ }
+}
 </script>
 </body>
 </html>
