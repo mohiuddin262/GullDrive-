@@ -1,436 +1,98 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GullDrive Admin Dashboard</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#202938}
-header{background:#123d32;color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}
-header h2{margin:0}
-button{border:0;border-radius:7px;padding:10px 14px;background:#17634e;color:white;cursor:pointer;margin:3px}
-button:hover{opacity:.88}
-.secondary{background:#e8edf2;color:#263746}
-.danger{background:#b83232}
-input,select,textarea{width:100%;padding:11px;border:1px solid #d5dce5;border-radius:7px;margin:6px 0 13px;font:inherit}
-textarea{min-height:80px}
-#login{max-width:420px;margin:8vh auto;background:white;padding:25px;border-radius:12px;box-shadow:0 3px 20px #0001}
-#app{display:none}
-.layout{display:flex;min-height:calc(100vh - 62px)}
-nav{width:215px;background:#183e35;padding:12px;flex-shrink:0}
-nav button{display:block;width:100%;text-align:left;background:transparent;color:white;padding:12px}
-nav button.active,nav button:hover{background:#326b5b}
-main{padding:20px;flex:1;min-width:0}
-.page{display:none}.page.active{display:block}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;margin:16px 0}
-.card,.panel{background:white;border-radius:10px;padding:16px;margin-bottom:15px;box-shadow:0 2px 9px #0000000a}
-.card small{color:#718096}.card strong{display:block;font-size:26px;color:#17634e;margin-top:8px}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:570px}
-th,td{padding:11px;border-bottom:1px solid #edf0f4;text-align:left;font-size:13px}
-th{background:#f5f7f9}
-.muted{color:#778394}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.error,.success,.notice{padding:10px;border-radius:7px;margin:10px 0}
-.error{background:#ffeded;color:#a21f1f}
-.success{background:#e8f7ed;color:#17683b}
-.notice{background:#fff4d9;color:#765000}
-.status{padding:4px 8px;border-radius:20px;background:#edf2f0;font-size:12px}
-.pending{background:#fff0d0;color:#805600}
-.approved,.completed,.active{background:#e1f5e9;color:#17683b}
-.rejected,.cancelled,.inactive{background:#fde7e7;color:#a12626}
-#chatLayout{display:grid;grid-template-columns:minmax(170px,30%) 1fr;gap:12px}
-#chatThreads,#chatWindow{background:white;border:1px solid #e1e6eb;border-radius:8px;padding:10px;min-height:390px}
-#chatThreads{max-height:480px;overflow:auto}
-.thread{padding:12px;border-bottom:1px solid #eee;cursor:pointer}
-.thread:hover,.thread.selected{background:#eaf3ef}
-#messages{height:300px;overflow:auto}
-.msg{background:#edf1f5;padding:9px 12px;border-radius:10px;margin:8px;max-width:85%;white-space:pre-wrap}
-.msg.admin{background:#dff2e6;margin-left:auto}
-#reply{display:flex;gap:8px;align-items:end}
-#reply textarea{margin:0}
-dialog{border:0;border-radius:12px;width:min(550px,94vw);padding:20px}
-dialog::backdrop{background:#0007}
-@media(max-width:720px){
- .layout{display:block}nav{width:100%;display:flex;overflow-x:auto}
- nav button{white-space:nowrap;width:auto;flex-shrink:0}
- main{padding:12px}#chatLayout{grid-template-columns:1fr}
- #chatThreads{max-height:160px}
-}
+*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;background:#f3f5f9;color:#202938}
+header{background:#123d32;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+#login{max-width:420px;margin:8vh auto;background:white;padding:24px;border-radius:12px}
+#app{display:none}.layout{display:flex;min-height:calc(100vh - 60px)}nav{width:210px;background:#183e35;padding:10px;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;background:transparent;color:white}nav button.active{background:#326b5b}
+main{padding:18px;flex:1;min-width:0}.page{display:none}.page.active{display:block}
+button{border:0;border-radius:7px;padding:10px 13px;background:#17634e;color:white;margin:3px;cursor:pointer}
+.secondary{background:#e8edf2;color:#263746}.danger{background:#b83232}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d5dce5;border-radius:7px;margin:6px 0 12px;font:inherit}
+.panel,.card{background:white;padding:15px;border-radius:10px;margin:12px 0}.cards,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card strong{display:block;font-size:25px;color:#17634e}.muted{color:#718096}.notice{background:#fff4d9;color:#765000;padding:12px;border-radius:8px;margin:12px 0}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px;background:#fff}
+td,th{text-align:left;padding:10px;border-bottom:1px solid #e8edf2;font-size:13px}th{background:#f5f7f9}
+.status{padding:4px 8px;border-radius:15px;background:#edf2f0}.pending{background:#fff0d0;color:#805600}.approved{background:#e1f5e9;color:#17683b}.rejected{background:#fde7e7;color:#a12626}
+.error{background:#ffeded;color:#a21f1f;padding:10px;margin:10px 0}.success{background:#e8f7ed;color:#17683b;padding:10px;margin:10px 0}
+dialog{border:0;border-radius:12px;width:min(550px,94vw);padding:20px}dialog::backdrop{background:#0007}
+@media(max-width:720px){.layout{display:block}nav{width:100%;display:flex;overflow:auto}nav button{white-space:nowrap;width:auto;flex-shrink:0}main{padding:12px}}
 </style>
-</head>
-<body>
-<header>
- <div><h2>GullDrive Admin</h2><small>Owner & Operations Dashboard</small></div>
- <small id="who">Not signed in</small>
-</header>
-
-<section id="login">
- <h2>Admin Login</h2>
- <p class="muted">Sign in with your authorized admin account.</p>
- <label>Email</label><input id="email" type="email" placeholder="Admin email">
- <label>Password</label><input id="password" type="password" placeholder="Password">
- <button id="loginButton" style="width:100%" onclick="login()">Login</button>
- <div id="loginError" class="error" hidden></div>
-</section>
-
-<div id="app">
-<div class="layout">
-<nav id="nav">
- <button class="active" data-page="overview">Overview</button>
- <button data-page="users">Users</button>
- <button data-page="riders">Riders</button>
- <button data-page="merchants">Merchants</button>
- <button data-page="products">Products</button>
- <button data-page="orders">Orders</button>
- <button data-page="rides">Rides</button>
- <button data-page="payments">Payments</button>
- <button data-page="admins">Admins</button>
- <button data-page="verification">Verification</button>
- <button data-page="support">Support Chat</button>
- <button data-page="reports">Reports</button>
- <button data-page="settings">Settings</button>
- <button data-page="audit">Audit Logs</button>
- <button onclick="logout()">Logout</button>
-</nav>
-
-<main>
-<section class="page active" id="page-overview">
- <h2>Overview</h2><p class="muted">GullDrive platform summary</p>
- <div class="cards" id="overviewCards"></div>
- <div class="panel"><h3>Recent Orders</h3><div id="recentOrders"></div></div>
- <div class="panel"><h3>Recent Rides</h3><div id="recentRides"></div></div>
-</section>
-
+</head><body>
+<header><div><b>GullDrive Admin</b><br><small>Owner & Operations Dashboard</small></div><small id="who">Not signed in</small></header>
+<section id="login"><h2>Admin Login</h2><label>Email</label><input id="email" type="email"><label>Password</label><input id="password" type="password"><button id="loginButton" onclick="login()">Login</button><div id="loginError" class="error" hidden></div></section>
+<div id="app"><div class="layout"><nav id="nav">
+<button class="active" data-page="overview">Overview</button><button data-page="users">Users</button><button data-page="riders">Riders</button><button data-page="merchants">Merchants</button><button data-page="products">Products</button><button data-page="orders">Orders</button><button data-page="rides">Rides</button><button data-page="payments">Payments</button><button data-page="admins">Admins</button><button data-page="verification">Verification</button><button data-page="support">Support Chat</button><button data-page="reports">Reports</button><button data-page="settings">Settings</button><button data-page="audit">Audit Logs</button><button onclick="logout()">Logout</button>
+</nav><main>
+<section class="page active" id="page-overview"><h2>Overview</h2><div id="overviewCards" class="cards"></div><div class="panel"><h3>Recent Orders</h3><div id="recentOrders"></div></div><div class="panel"><h3>Recent Rides</h3><div id="recentRides"></div></div></section>
 <section class="page" id="page-users"><h2>Users</h2><div id="users"></div></section>
-<section class="page" id="page-riders"><h2>Riders</h2><div id="riders"></div></section>
-
-<section class="page" id="page-merchants">
- <h2>Merchants</h2>
- <div class="panel"><h3>Add Merchant</h3>
- <form id="merchantForm"><div class="grid">
- <div><label>Merchant Name</label><input name="name" required></div>
- <div><label>Owner Name</label><input name="owner"></div>
- <div><label>Phone</label><input name="phone"></div>
- <div><label>Category</label><select name="category"><option>Restaurant</option><option>Grocery</option><option>Fruit</option><option>Vegetables</option><option>Hotel</option><option>Other</option></select></div>
- <div><label>Address</label><input name="address"></div>
- </div><button>Add Merchant</button></form><div id="merchantMessage"></div>
- </div><div id="merchants"></div>
-</section>
-
-<section class="page" id="page-products">
- <h2>Products</h2>
- <div class="panel"><h3>Add Product</h3>
- <form id="productForm"><div class="grid">
- <div><label>Product Name</label><input name="name" required></div>
- <div><label>Category</label><input name="category"></div>
- <div><label>Price PKR</label><input name="price" type="number" min="0" required></div>
- <div><label>Merchant ID or Name</label><input name="merchant"></div>
- <div><label>Availability</label><select name="available"><option value="true">Available</option><option value="false">Unavailable</option></select></div>
- </div><label>Description</label><textarea name="description"></textarea><button>Add Product</button></form>
- <div id="productMessage"></div></div><div id="products"></div>
-</section>
-
-<section class="page" id="page-orders"><h2>Orders</h2><div id="orders"></div></section>
-<section class="page" id="page-rides"><h2>Rides</h2><div id="rides"></div></section>
-<section class="page" id="page-payments"><h2>Payments</h2><div id="payments"></div></section>
-<section class="page" id="page-admins"><h2>Admins</h2><div id="admins"></div></section>
-
-<section class="page" id="page-verification">
- <h2>Rider Verification</h2>
- <p class="muted">Review rider document and verification records.</p>
- <div id="verification"></div>
-</section>
-
-<section class="page" id="page-support">
- <h2>Customer Support Chat</h2>
- <p class="muted">Select a customer conversation to read and reply.</p>
- <div id="chatLayout">
-  <div id="chatThreads">Loading conversations...</div>
-  <div id="chatWindow">
-   <div id="messages">Select a conversation.</div>
-   <div id="reply"><textarea id="replyText" placeholder="Write your reply..." disabled></textarea><button id="sendButton" onclick="sendReply()" disabled>Send</button></div>
-  </div>
- </div>
- <div id="chatError" class="error" hidden></div>
-</section>
-
-<section class="page" id="page-reports">
- <h2>Reports</h2><div id="reportCards" class="cards"></div>
- <div class="panel"><h3>Collection Counts</h3><div id="reportTable"></div></div>
-</section>
-
-<section class="page" id="page-settings">
- <h2>Platform Settings</h2>
- <div class="notice">These settings are stored in the Firestore settings collection.</div>
- <div id="settingsArea"></div>
-</section>
-
+<section class="page" id="page-riders"><h2>Riders</h2><div class="notice"><b>Document safety:</b> CNIC اور لائسنس کی تصاویر اس موجودہ سیٹ اپ میں سرور پر اپ لوڈ نہیں ہوتیں۔ کسی رائیڈر کو منظور کرنے سے پہلے اصل CNIC اور لائسنس الگ سے خود چیک کریں۔ صرف ایپ میں دی گئی معلومات دیکھ کر منظوری نہ دیں۔</div><div id="riders"></div></section>
+<section class="page" id="page-merchants"><h2>Merchants</h2><div class="panel"><h3>Add Merchant</h3><form id="merchantForm"><div class="grid"><div><label>Name</label><input name="name" required></div><div><label>Owner</label><input name="owner"></div><div><label>Phone</label><input name="phone"></div><div><label>Category</label><select name="category"><option>Restaurant</option><option>Grocery</option><option>Fruit</option><option>Vegetables</option><option>Hotel</option><option>Other</option></select></div><div><label>Address</label><input name="address"></div></div><button>Add Merchant</button></form><div id="merchantMessage"></div></div><div id="merchants"></div></section>
+<section class="page" id="page-products"><h2>Products</h2><div class="panel"><h3>Add Product</h3><form id="productForm"><div class="grid"><div><label>Name</label><input name="name" required></div><div><label>Category</label><input name="category"></div><div><label>Price PKR</label><input name="price" type="number" min="0" required></div><div><label>Merchant ID or Name</label><input name="merchant"></div></div><label>Description</label><textarea name="description"></textarea><button>Add Product</button></form><div id="productMessage"></div></div><div id="products"></div></section>
+<section class="page" id="page-orders"><h2>Orders</h2><div id="orders"></div></section><section class="page" id="page-rides"><h2>Rides</h2><div id="rides"></div></section><section class="page" id="page-payments"><h2>Payments</h2><div id="payments"></div></section><section class="page" id="page-admins"><h2>Admins</h2><div id="admins"></div></section>
+<section class="page" id="page-verification"><h2>Rider Verification</h2><div class="notice">اصل دستاویزات دیکھے بغیر منظوری نہ دیں۔ CNIC/لائسنس اپ لوڈ ابھی منسلک نہیں ہے۔</div><div id="verification"></div></section>
+<section class="page" id="page-support"><h2>Customer Support Chat</h2><p class="muted">Select a customer conversation to read and reply.</p><div id="chatLayout" style="display:grid;grid-template-columns:minmax(170px,30%) 1fr;gap:12px"><div id="chatThreads" class="panel" style="min-height:300px">Loading conversations...</div><div class="panel"><div id="messages" style="height:260px;overflow:auto">Select a conversation.</div><div style="display:flex;gap:8px;align-items:end"><textarea id="replyText" placeholder="Write your reply..." disabled></textarea><button id="sendButton" onclick="sendReply()" disabled>Send</button></div></div></div><div id="chatError" class="error" hidden></div></section>
+<section class="page" id="page-reports"><h2>Reports</h2><div id="reportCards" class="cards"></div><div id="reportTable"></div></section>
+<section class="page" id="page-settings"><h2>Platform Settings</h2><div class="notice">These settings are stored in the Firestore settings collection.</div><div id="settingsArea"></div></section>
 <section class="page" id="page-audit"><h2>Audit Logs</h2><div id="audit"></div></section>
-</main>
-</div>
-</div>
-
-<dialog id="details">
- <h3 id="detailTitle">Record Details</h3>
- <pre id="detailText" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
- <button class="secondary" onclick="document.getElementById('details').close()">Close</button>
-</dialog>
-
+</main></div></div>
+<dialog id="details"><h3 id="detailTitle"></h3><pre id="detailText" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button class="secondary" onclick="document.getElementById('details').close()">Close</button></dialog>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {
- getFirestore,collection,getDocs,doc,getDoc,addDoc,setDoc,
- updateDoc,deleteDoc,serverTimestamp,query,limit,onSnapshot
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-const firebaseConfig={
- apiKey:"AIzaSyAcf5j3ndRazKbC0dTHnwaQX8tUBzAOnSs",
- authDomain:"gulldrive-58400.firebaseapp.com",
- projectId:"gulldrive-58400",
- storageBucket:"gulldrive-58400.firebasestorage.app",
- messagingSenderId:"1020865725879",
- appId:"1:1020865725879:web:31445061466257a1889432",
- measurementId:"G-CMEV1Z1Y38"
-};
-
-const fb=initializeApp(firebaseConfig);
-const auth=getAuth(fb);
-const db=getFirestore(fb);
-const names=["users","riders","merchants","products","orders","rides","payments","admins"];
-let data={};
-let selectedChat=null;
-let stopThreads=null;
-let stopMessages=null;
-
-const $=id=>document.getElementById(id);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const val=(d,keys)=>{for(const k of keys)if(d?.[k]!==undefined&&d[k]!==null&&d[k]!=="")return d[k];return "";};
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import{getFirestore,collection,getDocs,doc,getDoc,addDoc,updateDoc,setDoc,serverTimestamp,query,limit,onSnapshot}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyAcf5j3ndRazKbC0dTHnwaQX8tUBzAOnSs",authDomain:"gulldrive-58400.firebaseapp.com",projectId:"gulldrive-58400",storageBucket:"gulldrive-58400.firebasestorage.app",messagingSenderId:"1020865725879",appId:"1:1020865725879:web:31445061466257a1889432",measurementId:"G-CMEV1Z1Y38"};
+const appFb=initializeApp(firebaseConfig),auth=getAuth(appFb),db=getFirestore(appFb);
+const names=["users","riders","merchants","products","orders","rides","payments","admins"];let data={},selectedChat=null,stopThreads=null,stopMessages=null;
+const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const get=(d,ks)=>{for(const k of ks)if(d?.[k]!==undefined&&d[k]!==null&&d[k]!=="")return d[k];return""};
 const fmt=v=>v&&typeof v.toDate==="function"?v.toDate().toLocaleString():typeof v==="object"&&v!==null?JSON.stringify(v):String(v??"");
-function message(id,text,kind="error"){const el=$(id);el.className=kind;el.textContent=text;el.hidden=false;}
-function rows(name){return (data[name]||[]).map(x=>({...x,collection:name}));}
-
-async function load(name){
- try{
-  const s=await getDocs(collection(db,name));
-  data[name]=s.docs.map(d=>({id:d.id,data:d.data()}));
- }catch(e){data[name]=[];console.warn(name,e.message);}
-}
-async function refresh(){
- await Promise.all(names.map(load));
- render();
-}
-function table(name,fields){
- const list=rows(name);
- if(!list.length)return '<p class="muted">No records found in this collection.</p>';
- return '<div class="tablewrap"><table><thead><tr>'+fields.map(f=>'<th>'+esc(f.label)+'</th>').join("")+'<th>Details</th></tr></thead><tbody>'+
- list.map(r=>'<tr>'+fields.map(f=>{
-  const v=val(r.data,f.keys);
-  return '<td>'+esc(fmt(v))+'</td>';
- }).join("")+'<td><button class="secondary" data-view="'+esc(r.id)+'" data-col="'+esc(name)+'">View</button></td></tr>').join("")+
- '</tbody></table></div>';
-}
+function msg(id,t,cls="error"){const e=$(id);e.textContent=t;e.className=cls;e.hidden=false}
+async function load(n){try{const s=await getDocs(collection(db,n));data[n]=s.docs.map(x=>({id:x.id,data:x.data()}))}catch(e){data[n]=[];console.warn(n,e.message)}}
+async function refresh(){await Promise.all(names.map(load));render()}
+function table(n,fields,actions=false){const a=data[n]||[];if(!a.length)return'<p class="muted">No records found.</p>';return'<div class="tablewrap"><table><thead><tr>'+fields.map(f=>'<th>'+esc(f.label)+'</th>').join("")+'<th>Details</th>'+(actions?'<th>Action</th>':'')+'</tr></thead><tbody>'+a.map(r=>'<tr>'+fields.map(f=>'<td>'+esc(fmt(get(r.data,f.keys)))+'</td>').join("")+'<td><button class="secondary" data-view="'+esc(r.id)+'" data-col="'+n+'">View</button></td>'+(actions?'<td>'+((get(r.data,["approvalStatus"])||"pending")==="pending"?'<button data-approve="'+esc(r.id)+'">Approve</button><button class="danger" data-reject="'+esc(r.id)+'">Reject</button>':'<span class="status '+esc(get(r.data,["approvalStatus"])||"pending")+'">'+esc(get(r.data,["approvalStatus"])||"pending")+'</span>')+'</td>':'')+'</tr>').join("")+'</tbody></table></div>'}
 function render(){
- $("users").innerHTML=table("users",[
-  {label:"Name",keys:["name","Name","fullName"]},{label:"Phone",keys:["phone","Phone","phoneNumber"]},{label:"Email",keys:["email","Email"]}
- ]);
- $("riders").innerHTML=table("riders",[
-  {label:"Name",keys:["name","Name","fullName"]},{label:"Phone",keys:["phone","Phone"]},{label:"Vehicle",keys:["vehicle","vehicleType","Vehicle"]},{label:"Status",keys:["status","Status","approvalStatus"]}
- ]);
- $("merchants").innerHTML=table("merchants",[
-  {label:"Merchant",keys:["name","MerchantName","merchantName"]},{label:"Owner",keys:["owner","Owner Name","ownerName"]},{label:"Phone",keys:["phone","Phone"]},{label:"Category",keys:["category","Category"]},{label:"Status",keys:["status","Status"]}
- ]);
- $("products").innerHTML=table("products",[
-  {label:"Product",keys:["name","ProductName","productName"]},{label:"Category",keys:["category","Category"]},{label:"Price",keys:["price","Price"]},{label:"Merchant",keys:["merchant","Marchant","merchantId"]},{label:"Available",keys:["available","Available"]}
- ]);
- $("orders").innerHTML=table("orders",[
-  {label:"Order",keys:["orderId","Order id","id"]},{label:"Customer",keys:["customerName","CustomerName","customerId","CustomerId"]},{label:"Merchant",keys:["merchantName","MerchantName","merchantId"]},{label:"Status",keys:["status","Status"]},{label:"Amount",keys:["amount","total","Total"]}
- ]);
- $("rides").innerHTML=table("rides",[
-  {label:"Ride",keys:["rideId","Ride id","id"]},{label:"Customer",keys:["customerId","CustomerId"]},{label:"Rider",keys:["riderId","DriverId","driverId"]},{label:"Status",keys:["status","Status"]},{label:"Fare",keys:["fare","Fare","amount"]}
- ]);
- $("payments").innerHTML=table("payments",[
-  {label:"Payment",keys:["paymentId","id"]},{label:"Reference",keys:["orderId","rideId","referenceId"]},{label:"Amount",keys:["amount","Amount"]},{label:"Method",keys:["method","paymentMethod"]},{label:"Status",keys:["status","Status"]}
- ]);
- $("admins").innerHTML=table("admins",[
-  {label:"Role",keys:["role"]},{label:"Active",keys:["active"]},{label:"Email",keys:["email"]},{label:"UID",keys:["uid"]}
- ]);
- $("overviewCards").innerHTML=names.map(n=>'<div class="card"><small>'+esc(n.toUpperCase())+'</small><strong>'+(data[n]||[]).length+'</strong></div>').join("");
- $("recentOrders").innerHTML=table("orders",[{label:"Order",keys:["orderId","Order id"]},{label:"Customer",keys:["customerName","CustomerName","customerId"]},{label:"Status",keys:["status","Status"]},{label:"Amount",keys:["amount","total"]}]);
- $("recentRides").innerHTML=table("rides",[{label:"Ride",keys:["rideId","Ride id"]},{label:"Customer",keys:["customerId","CustomerId"]},{label:"Rider",keys:["riderId","DriverId"]},{label:"Status",keys:["status","Status"]}]);
- $("verification").innerHTML=table("riders",[
-  {label:"Rider",keys:["name","Name","fullName"]},{label:"CNIC",keys:["cnic","CNIC","cnicNumber"]},{label:"Licence",keys:["licenseNumber","licenceNumber"]},{label:"Face Check",keys:["faceVerified","faceVerificationStatus"]},{label:"Status",keys:["status","approvalStatus","Status"]}
- ]);
- const total=names.reduce((n,k)=>n+(data[k]||[]).length,0);
- $("reportCards").innerHTML='<div class="card"><small>Total loaded records</small><strong>'+total+'</strong></div><div class="card"><small>Orders</small><strong>'+(data.orders||[]).length+'</strong></div><div class="card"><small>Rides</small><strong>'+(data.rides||[]).length+'</strong></div><div class="card"><small>Payments</small><strong>'+(data.payments||[]).length+'</strong></div>';
- $("reportTable").innerHTML="<table><tbody>"+names.map(n=>"<tr><td>"+esc(n)+"</td><td>"+(data[n]||[]).length+"</td></tr>").join("")+"</tbody></table>";
- loadAudit();
+$("users").innerHTML=table("users",[{label:"Name",keys:["name","Name"]},{label:"Phone",keys:["phone","Phone"]},{label:"Email",keys:["email","Email"]}]);
+$("riders").innerHTML=table("riders",[{label:"Name",keys:["name","Name"]},{label:"Phone",keys:["phone","Phone"]},{label:"Address",keys:["address"]},{label:"Vehicle",keys:["vehicleType","vehicle"]},{label:"Vehicle No.",keys:["vehicleNumber"]},{label:"Approval",keys:["approvalStatus"]}],true);
+$("verification").innerHTML=table("riders",[{label:"Rider",keys:["name"]},{label:"CNIC number",keys:["cnicNumber","cnic"]},{label:"Licence",keys:["licenseNumber","licenceNumber"]},{label:"Face check",keys:["faceVerificationStatus","faceVerified"]},{label:"Status",keys:["approvalStatus"]}],true);
+$("merchants").innerHTML=table("merchants",[{label:"Name",keys:["name","MerchantName"]},{label:"Owner",keys:["owner","ownerName"]},{label:"Phone",keys:["phone"]},{label:"Category",keys:["category"]},{label:"Status",keys:["status"]}]);
+$("products").innerHTML=table("products",[{label:"Product",keys:["name","ProductName"]},{label:"Category",keys:["category"]},{label:"Price",keys:["price"]},{label:"Merchant",keys:["merchant","merchantId"]}]);
+$("orders").innerHTML=table("orders",[{label:"Order",keys:["orderId","id"]},{label:"Customer",keys:["customerId","CustomerId"]},{label:"Status",keys:["status","Status"]},{label:"Amount",keys:["amount","total"]}]);
+$("rides").innerHTML=table("rides",[{label:"Ride",keys:["rideId","Ride id"]},{label:"Customer",keys:["customerId","CustomerId"]},{label:"Rider",keys:["riderId","DriverId"]},{label:"Status",keys:["status","Status"]}]);
+$("payments").innerHTML=table("payments",[{label:"Payment",keys:["paymentId","id"]},{label:"Amount",keys:["amount"]},{label:"Method",keys:["method","paymentMethod"]},{label:"Status",keys:["status"]}]);
+$("admins").innerHTML=table("admins",[{label:"Role",keys:["role"]},{label:"Active",keys:["active"]},{label:"Email",keys:["email"]}]);
+$("overviewCards").innerHTML=names.map(n=>'<div class="card"><small>'+n.toUpperCase()+'</small><strong>'+(data[n]||[]).length+'</strong></div>').join("");
+$("recentOrders").innerHTML=table("orders",[{label:"Order",keys:["orderId","id"]},{label:"Status",keys:["status"]},{label:"Amount",keys:["amount","total"]}]);
+$("recentRides").innerHTML=table("rides",[{label:"Ride",keys:["rideId","Ride id"]},{label:"Status",keys:["status"]}]);
+const total=names.reduce((s,n)=>s+(data[n]||[]).length,0);$("reportCards").innerHTML='<div class="card">Loaded records<strong>'+total+'</strong></div>';
+$("reportTable").innerHTML="<p>"+names.map(n=>esc(n)+": "+(data[n]||[]).length).join(" | ")+"</p>";loadAudit();
 }
-document.addEventListener("click",e=>{
- const b=e.target.closest("[data-view]");
- if(!b)return;
- const r=(data[b.dataset.col]||[]).find(x=>x.id===b.dataset.view);
- if(!r)return;
- $("detailTitle").textContent=b.dataset.col+" / "+r.id;
- $("detailText").textContent=JSON.stringify(r.data,(k,v)=>v&&typeof v.toDate==="function"?v.toDate().toLocaleString():v,2);
- $("details").showModal();
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){msg("loginError","Login failed: "+e.message)}};
+window.logout=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{if(!user){$("login").style.display="block";$("app").style.display="none";$("who").textContent="Not signed in";return}try{const a=await getDoc(doc(db,"admins",user.uid));if(!a.exists()||a.data().active!==true||String(a.data().role||"").toLowerCase()!=="admin"){await signOut(auth);msg("loginError","Access denied: not an active admin.");return}$("login").style.display="none";$("app").style.display="block";$("who").textContent=user.email||user.uid;await refresh()}catch(e){await signOut(auth);msg("loginError","Admin check failed: "+e.message)}});
+$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b)return;document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("page-"+b.dataset.page).classList.add("active");if(b.dataset.page==="support")startThreads();if(b.dataset.page==="settings")loadSettings()});
+document.addEventListener("click",async e=>{
+const v=e.target.closest("[data-view]");if(v){const r=(data[v.dataset.col]||[]).find(x=>x.id===v.dataset.view);if(r){$("detailTitle").textContent=v.dataset.col+" / "+r.id;$("detailText").textContent=JSON.stringify(r.data,(k,x)=>x&&typeof x.toDate==="function"?x.toDate().toLocaleString():x,2);$("details").showModal()}return}
+const a=e.target.closest("[data-approve]");const r=e.target.closest("[data-reject]");if(!a&&!r)return;
+const id=(a||r).dataset.approve||(r&&r.dataset.reject);let reason="";
+if(r){reason=prompt("Reject karne ki wajah likhein:");if(reason===null)return;if(!reason.trim()){alert("Reason zaroor likhein.");return}}
+if(a&&!confirm("Kya aap ne rider ke original CNIC aur driving licence khud check kar liye hain? Kya rider approve karna hai?"))return;
+try{const status=a?"approved":"rejected";await updateDoc(doc(db,"riders",id),{approvalStatus:status,updatedAt:serverTimestamp(),reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid,rejectionReason:reason});alert("Rider "+status+" ho gaya.");await refresh()}catch(err){alert("Update nahi ho saka: "+err.message)}
 });
+$("merchantForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);try{await addDoc(collection(db,"merchants"),{name:f.get("name"),owner:f.get("owner"),phone:f.get("phone"),category:f.get("category"),address:f.get("address"),status:"pending",createdAt:serverTimestamp()});e.target.reset();await refresh();msg("merchantMessage","Merchant added.","success")}catch(x){msg("merchantMessage",x.message)}});
+$("productForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);try{await addDoc(collection(db,"products"),{name:f.get("name"),category:f.get("category"),price:Number(f.get("price")),merchant:f.get("merchant"),description:f.get("description"),createdAt:serverTimestamp()});e.target.reset();await refresh();msg("productMessage","Product added.","success")}catch(x){msg("productMessage",x.message)}});
+async function loadAudit(){try{const s=await getDocs(query(collection(db,"auditLogs"),limit(100)));$("audit").innerHTML=s.empty?"<p class=muted>No audit records.</p>":'<div class="tablewrap"><table><tr><th>Action</th><th>Admin</th><th>Details</th><th>Time</th></tr>'+s.docs.map(d=>{const x=d.data();return'<tr><td>'+esc(x.action)+'</td><td>'+esc(x.userEmail||x.adminId)+'</td><td>'+esc(x.details||x.description)+'</td><td>'+esc(fmt(x.createdAt||x.timestamp))+'</td></tr>'}).join("")+'</table></div>'}catch(e){$("audit").textContent="Audit logs unavailable or permission denied."}}
 
-window.login=async()=>{
- $("loginError").hidden=true;
- const email=$("email").value.trim(),password=$("password").value;
- if(!email||!password){message("loginError","Please enter email and password.");return;}
- $("loginButton").disabled=true;
- try{await signInWithEmailAndPassword(auth,email,password);}
- catch(e){message("loginError","Login failed: "+e.message);}
- finally{$("loginButton").disabled=false;}
-};
-window.logout=async()=>{
- if(stopThreads)stopThreads();
- if(stopMessages)stopMessages();
- await signOut(auth);
-};
-onAuthStateChanged(auth,async user=>{
- if(!user){
-  $("login").style.display="block";$("app").style.display="none";$("who").textContent="Not signed in";return;
- }
- try{
-  const a=await getDoc(doc(db,"admins",user.uid));
-  if(!a.exists()||a.data().active!==true||String(a.data().role||"").toLowerCase()!=="admin"){
-   await signOut(auth);message("loginError","Access denied. This account is not an active GullDrive admin.");return;
-  }
-  $("login").style.display="none";$("app").style.display="block";$("who").textContent=user.email||user.uid;
-  await refresh();
- }catch(e){await signOut(auth);message("loginError","Admin verification failed: "+e.message);}
-});
-
-$("nav").addEventListener("click",e=>{
- const b=e.target.closest("[data-page]");if(!b)return;
- document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- $("page-"+b.dataset.page).classList.add("active");
- if(b.dataset.page==="support")startThreads();
- if(b.dataset.page==="settings")loadSettings();
-});
-
-$("merchantForm").addEventListener("submit",async e=>{
- e.preventDefault();const f=new FormData(e.target);
- try{
-  await addDoc(collection(db,"merchants"),{
-   name:f.get("name"),MerchantName:f.get("name"),owner:f.get("owner"),
-   phone:f.get("phone"),category:f.get("category"),address:f.get("address"),
-   status:"pending",createdAt:serverTimestamp()
-  });
-  e.target.reset();await refresh();message("merchantMessage","Merchant added successfully.","success");
- }catch(err){message("merchantMessage","Could not add merchant: "+err.message);}
-});
-$("productForm").addEventListener("submit",async e=>{
- e.preventDefault();const f=new FormData(e.target);
- try{
-  await addDoc(collection(db,"products"),{
-   name:f.get("name"),ProductName:f.get("name"),category:f.get("category"),
-   price:Number(f.get("price")),merchant:f.get("merchant"),Marchant:f.get("merchant"),
-   available:f.get("available")==="true",description:f.get("description"),createdAt:serverTimestamp()
-  });
-  e.target.reset();await refresh();message("productMessage","Product added successfully.","success");
- }catch(err){message("productMessage","Could not add product: "+err.message);}
-});
-
-/* Settings documents */
-const defaults={
- app:{appName:"GullDrive",launchCities:"Rawalpindi, Islamabad",maintenanceMode:false},
- commissions:{rideCommission:0,foodCommission:0,groceryCommission:0},
- ride_fares:{bike:0,car:0,rickshaw:0,van:0,fareType:"fixed_and_offer"},
- delivery:{deliveryCharge:0,freeDeliveryAbove:0},
- payments:{cashEnabled:true,onlineEnabled:false},
- settlement:{frequency:"daily",autoSettlement:false},
- support:{supportPhone:"",supportEmail:"",supportHours:""}
-};
-async function loadSettings(){
- const area=$("settingsArea");area.innerHTML="";
- for(const [key,base] of Object.entries(defaults)){
-  let d={...base};
-  try{const s=await getDoc(doc(db,"settings",key));if(s.exists())d={...d,...s.data()};}catch(e){}
-  let fields="";
-  for(const [k,v] of Object.entries(d)){
-   if(k==="updatedAt")continue;
-   const label=k.replace(/([A-Z])/g," $1");
-   let control;
-   if(typeof v==="boolean")control='<select name="'+esc(k)+'"><option value="true" '+(v?"selected":"")+'>Enabled</option><option value="false" '+(!v?"selected":"")+'>Disabled</option></select>';
-   else control='<input name="'+esc(k)+'" value="'+esc(v)+'">';
-   fields+='<div><label>'+esc(label)+'</label>'+control+'</div>';
-  }
-  area.innerHTML+='<div class="panel"><h3>'+esc(key.replaceAll("_"," ").toUpperCase())+'</h3><form data-setting="'+esc(key)+'"><div class="grid">'+fields+'</div><button>Save '+esc(key)+'</button></form></div>';
- }
- area.querySelectorAll("form[data-setting]").forEach(form=>form.addEventListener("submit",async e=>{
-  e.preventDefault();const key=form.dataset.setting;const out={};
-  for(const [k,v] of new FormData(form).entries()){
-   const old=defaults[key][k];
-   out[k]=typeof old==="boolean"?v==="true":typeof old==="number"?(Number(v)||0):v;
-  }
-  out.updatedAt=serverTimestamp();out.updatedBy=auth.currentUser?.uid||"";
-  try{await setDoc(doc(db,"settings",key),out,{merge:true});alert("Settings saved successfully.");}
-  catch(err){alert("Could not save settings: "+err.message);}
- }));
-}
-
-/* Audit log */
-async function loadAudit(){
- try{
-  const s=await getDocs(query(collection(db,"auditLogs"),limit(100)));
-  const list=s.docs.map(d=>({id:d.id,data:d.data()}));
-  if(!list.length){$("audit").innerHTML='<p class="muted">No audit records found.</p>';return;}
-  $("audit").innerHTML='<div class="tablewrap"><table><tr><th>Action</th><th>Admin</th><th>Details</th><th>Time</th></tr>'+
-   list.map(r=>'<tr><td>'+esc(r.data.action||"")+'</td><td>'+esc(r.data.userEmail||r.data.adminId||"")+'</td><td>'+esc(r.data.details||r.data.description||"")+'</td><td>'+esc(fmt(r.data.createdAt||r.data.timestamp))+'</td></tr>').join("")+'</table></div>';
- }catch(e){$("audit").innerHTML='<p class="muted">Audit logs are unavailable or permission is not granted.</p>';}
-}
-
+/* Editable Firestore platform settings */
+const defaults={app:{appName:"GullDrive",launchCities:"Rawalpindi, Islamabad",maintenanceMode:false},commissions:{rideCommission:0,foodCommission:0,groceryCommission:0},ride_fares:{bike:0,car:0,rickshaw:0,van:0,fareType:"fixed_and_offer"},delivery:{deliveryCharge:0,freeDeliveryAbove:0},payments:{cashEnabled:true,onlineEnabled:false},settlement:{frequency:"daily",autoSettlement:false},support:{supportPhone:"",supportEmail:"",supportHours:""}};
+async function loadSettings(){const area=$("settingsArea");area.innerHTML="";for(const [key,base] of Object.entries(defaults)){let d={...base};try{const snap=await getDoc(doc(db,"settings",key));if(snap.exists())d={...d,...snap.data()}}catch(e){}let fields="";for(const [k,v] of Object.entries(d)){if(k==="updatedAt")continue;const label=k.replace(/([A-Z])/g," $1");const control=typeof v==="boolean"?'<select name="'+esc(k)+'"><option value="true" '+(v?"selected":"")+'>Enabled</option><option value="false" '+(!v?"selected":"")+'>Disabled</option></select>':'<input name="'+esc(k)+'" value="'+esc(v)+'">';fields+='<div><label>'+esc(label)+'</label>'+control+'</div>'}area.innerHTML+='<div class="panel"><h3>'+esc(key.replaceAll("_"," ").toUpperCase())+'</h3><form data-setting="'+esc(key)+'"><div class="grid">'+fields+'</div><button>Save '+esc(key)+'</button></form></div>'}area.querySelectorAll("form[data-setting]").forEach(form=>form.addEventListener("submit",async e=>{e.preventDefault();const key=form.dataset.setting,out={};for(const [k,v] of new FormData(form).entries()){const old=defaults[key][k];out[k]=typeof old==="boolean"?v==="true":typeof old==="number"?(Number(v)||0):v}out.updatedAt=serverTimestamp();out.updatedBy=auth.currentUser?.uid||"";try{await setDoc(doc(db,"settings",key),out,{merge:true});alert("Settings saved successfully.")}catch(err){alert("Could not save settings: "+err.message)}}))}
 /* Support inbox: supportChats/{chatId}/messages/{messageId} */
-function startThreads(){
- if(stopThreads)return;
- stopThreads=onSnapshot(collection(db,"supportChats"),snap=>{
-  const el=$("chatThreads");
-  if(!snap.docs.length){el.innerHTML='<p class="muted">No support conversations found.</p>';return;}
-  el.innerHTML=snap.docs.map(d=>{
-   const x=d.data();
-   return '<div class="thread '+(selectedChat===d.id?"selected":"")+'" data-chat="'+esc(d.id)+'"><b>'+esc(x.customerName||x.userName||x.customerId||"Customer")+'</b><br><small>'+esc(x.lastMessage||x.status||"Conversation")+'</small></div>';
-  }).join("");
- },err=>message("chatError","Could not load chats: "+err.message));
-}
-$("chatThreads").addEventListener("click",e=>{
- const b=e.target.closest("[data-chat]");if(!b)return;
- selectedChat=b.dataset.chat;
- document.querySelectorAll(".thread").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");
- $("replyText").disabled=false;$("sendButton").disabled=false;
- if(stopMessages)stopMessages();
- stopMessages=onSnapshot(collection(db,"supportChats",selectedChat,"messages"),snap=>{
-  const msgs=snap.docs.map(d=>({id:d.id,...d.data()}));
-  $("messages").innerHTML=msgs.map(m=>{
-   const isAdmin=m.senderRole==="admin"||m.sender==="admin";
-   return '<div class="msg '+(isAdmin?"admin":"")+'">'+esc(m.text||m.message||"")+'<small>'+esc(m.senderName||m.senderRole||m.sender||"")+' · '+esc(fmt(m.createdAt||m.timestamp))+'</small></div>';
-  }).join("");
-  $("messages").scrollTop=$("messages").scrollHeight;
- },err=>message("chatError","Could not read messages: "+err.message));
-});
-window.sendReply=async()=>{
- const text=$("replyText").value.trim();if(!text||!selectedChat)return;
- $("sendButton").disabled=true;
- try{
-  await addDoc(collection(db,"supportChats",selectedChat,"messages"),{
-   text,senderRole:"admin",sender:auth.currentUser.uid,
-   senderName:auth.currentUser.email||"Admin",createdAt:serverTimestamp()
-  });
-  await updateDoc(doc(db,"supportChats",selectedChat),{
-   lastMessage:text,lastMessageAt:serverTimestamp(),lastSender:"admin"
-  });
-  $("replyText").value="";
- }catch(e){message("chatError","Message could not be sent: "+e.message);}
- finally{$("sendButton").disabled=false;}
-};
-</script>
-</body>
-</html>
+function startThreads(){if(stopThreads)return;stopThreads=onSnapshot(collection(db,"supportChats"),snap=>{const el=$("chatThreads");if(!snap.docs.length){el.innerHTML='<p class="muted">No support conversations found.</p>';return}el.innerHTML=snap.docs.map(d=>{const x=d.data();return'<div class="thread" data-chat="'+esc(d.id)+'" style="padding:10px;border-bottom:1px solid #eee;cursor:pointer"><b>'+esc(x.customerName||x.userName||x.customerId||"Customer")+'</b><br><small>'+esc(x.lastMessage||x.status||"Conversation")+'</small></div>'}).join("")},err=>msg("chatError","Could not load chats: "+err.message))}
+$("chatThreads").addEventListener("click",e=>{const b=e.target.closest("[data-chat]");if(!b)return;selectedChat=b.dataset.chat;if(stopMessages)stopMessages();$("replyText").disabled=false;$("sendButton").disabled=false;stopMessages=onSnapshot(collection(db,"supportChats",selectedChat,"messages"),snap=>{const msgs=snap.docs.map(d=>({id:d.id,...d.data()}));$("messages").innerHTML=msgs.map(m=>'<div class="panel" style="margin:7px;background:'+(m.senderRole==="admin"?'#e1f5e9':'#f1f4f7')+'">'+esc(m.text||m.message||"")+'<br><small>'+esc(m.senderName||m.senderRole||m.sender||"")+' · '+esc(fmt(m.createdAt||m.timestamp))+'</small></div>').join("");$("messages").scrollTop=$("messages").scrollHeight},err=>msg("chatError","Could not read messages: "+err.message))});
+window.sendReply=async()=>{const text=$("replyText").value.trim();if(!text||!selectedChat)return;$("sendButton").disabled=true;try{await addDoc(collection(db,"supportChats",selectedChat,"messages"),{text,senderRole:"admin",sender:auth.currentUser.uid,senderName:auth.currentUser.email||"Admin",createdAt:serverTimestamp()});await updateDoc(doc(db,"supportChats",selectedChat),{lastMessage:text,lastMessageAt:serverTimestamp(),lastSender:"admin"});$("replyText").value=""}catch(e){msg("chatError","Message could not be sent: "+e.message)}finally{$("sendButton").disabled=false}};
+
+</script></body></html>
