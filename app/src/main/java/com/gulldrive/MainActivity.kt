@@ -1,15 +1,12 @@
 package com.gulldrive
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
@@ -39,6 +36,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.PhoneAuthCredential
 import com.google.firebase.auth.PhoneAuthOptions
 import com.google.firebase.auth.PhoneAuthProvider
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.Face
 import com.google.mlkit.vision.face.FaceDetection
@@ -49,8 +48,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 private val GullPurple = Color(0xFF684BA0)
 private val GullBackground = Color(0xFFFFFBFF)
-private const val AUTH_PREFS = "gulldrive_auth"
-private const val PREF_BIOMETRIC_ENABLED = "biometric_enabled"
 
 private enum class AppScreen {
     LOGIN, MODE, CUSTOMER, RIDER, SERVICE, BOOKING
@@ -59,9 +56,7 @@ private enum class AppScreen {
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            GullDriveApp()
-        }
+        setContent { GullDriveApp() }
     }
 }
 
@@ -124,7 +119,7 @@ fun GullDriveApp() {
 }
 
 // --------------------------------------------------
-// FIREBASE PHONE OTP + OPTIONAL BIOMETRIC LOGIN
+// FIREBASE PHONE OTP LOGIN (BIOMETRIC REMOVED)
 // --------------------------------------------------
 
 @Composable
@@ -132,9 +127,6 @@ private fun LoginScreen(onContinue: () -> Unit) {
     val context = LocalContext.current
     val activity = context as? FragmentActivity
     val auth = remember { FirebaseAuth.getInstance() }
-    val prefs = remember {
-        context.getSharedPreferences(AUTH_PREFS, Context.MODE_PRIVATE)
-    }
 
     var phone by remember { mutableStateOf("") }
     var otp by remember { mutableStateOf("") }
@@ -144,74 +136,6 @@ private fun LoginScreen(onContinue: () -> Unit) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var info by remember { mutableStateOf("") }
-    var biometricEnabled by remember {
-        mutableStateOf(prefs.getBoolean(PREF_BIOMETRIC_ENABLED, false))
-    }
-    var showOtpEntry by remember { mutableStateOf(false) }
-
-    fun authenticateBiometric(enableAfterSuccess: Boolean) {
-        if (activity == null) {
-            error = "Biometric login is not available on this screen."
-            return
-        }
-        val biometricManager = BiometricManager.from(context)
-        val availability = biometricManager.canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_WEAK
-        )
-        if (availability != BiometricManager.BIOMETRIC_SUCCESS) {
-            error = when (availability) {
-                BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE ->
-                    "Is device mein fingerprint/biometric hardware available nahi hai."
-                BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE ->
-                    "Biometric hardware filhal available nahi."
-                BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ->
-                    "Phone Settings mein pehle fingerprint ya screen lock set karein."
-                else -> "Biometric authentication available nahi hai."
-            }
-            return
-        }
-
-        val prompt = BiometricPrompt(
-            activity,
-            ContextCompat.getMainExecutor(context),
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(
-                    result: BiometricPrompt.AuthenticationResult
-                ) {
-                    super.onAuthenticationSucceeded(result)
-                    if (enableAfterSuccess) {
-                        prefs.edit().putBoolean(PREF_BIOMETRIC_ENABLED, true).apply()
-                        biometricEnabled = true
-                        info = "Fingerprint login is device par enable ho gaya."
-                    }
-                    error = ""
-                    onContinue()
-                }
-
-                override fun onAuthenticationError(
-                    errorCode: Int,
-                    errString: CharSequence
-                ) {
-                    super.onAuthenticationError(errorCode, errString)
-                    error = errString.toString()
-                }
-
-                override fun onAuthenticationFailed() {
-                    super.onAuthenticationFailed()
-                    error = "Fingerprint match nahi hua. Dobara koshish karein."
-                }
-            }
-        )
-
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(if (enableAfterSuccess) "Enable GullDrive Fingerprint" else "GullDrive Login")
-            .setSubtitle("Apni identity verify karein")
-            .setDescription("Fingerprint ya supported device biometric use karein")
-            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
-            .setNegativeButtonText("Cancel")
-            .build()
-        prompt.authenticate(promptInfo)
-    }
 
     fun signInWithCredential(credential: PhoneAuthCredential) {
         loading = true
@@ -249,6 +173,7 @@ private fun LoginScreen(onContinue: () -> Unit) {
         loading = true
         error = ""
         info = "OTP bheja ja raha hai..."
+
         val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
             override fun onVerificationCompleted(credential: PhoneAuthCredential) {
                 signInWithCredential(credential)
@@ -269,7 +194,6 @@ private fun LoginScreen(onContinue: () -> Unit) {
                 loading = false
                 verificationId = id
                 otpSent = true
-                showOtpEntry = true
                 info = "OTP aapke mobile number par bhej diya gaya hai."
             }
         }
@@ -280,6 +204,7 @@ private fun LoginScreen(onContinue: () -> Unit) {
             .setActivity(activity)
             .setCallbacks(callbacks)
             .build()
+
         PhoneAuthProvider.verifyPhoneNumber(options)
     }
 
@@ -297,22 +222,7 @@ private fun LoginScreen(onContinue: () -> Unit) {
         Spacer(Modifier.height(35.dp))
         Text("Login / Register", fontSize = 25.sp, fontWeight = FontWeight.Bold)
 
-        if (auth.currentUser != null && biometricEnabled && !otpAuthenticated && !showOtpEntry) {
-            Text(
-                "Aapka GullDrive account is device par mojood hai.",
-                textAlign = TextAlign.Center
-            )
-            PurpleButton("Login with Fingerprint") {
-                authenticateBiometric(enableAfterSuccess = false)
-            }
-            TextButton(onClick = {
-                showOtpEntry = true
-                error = ""
-                info = "OTP se dobara login karne ke liye number enter karein."
-            }) {
-                Text("Use OTP instead")
-            }
-        } else if (otpAuthenticated) {
+        if (otpAuthenticated) {
             Text(
                 "OTP Verification Successful",
                 color = Color(0xFF188548),
@@ -321,16 +231,6 @@ private fun LoginScreen(onContinue: () -> Unit) {
             )
             Text("Ab GullDrive mein continue kar sakte hain.", textAlign = TextAlign.Center)
             PurpleButton("Continue to GullDrive") { onContinue() }
-            if (!biometricEnabled) {
-                PurpleButton("Enable Fingerprint Login") {
-                    authenticateBiometric(enableAfterSuccess = true)
-                }
-                Text(
-                    "Fingerprint enable karne ke baad agli dafa OTP ke bajaye biometric login kar sakenge.",
-                    color = Color.Gray,
-                    textAlign = TextAlign.Center
-                )
-            }
         } else {
             OutlinedTextField(
                 value = phone,
@@ -460,7 +360,7 @@ private fun CustomerScreen(onServiceSelected: (String) -> Unit, onBack: () -> Un
 }
 
 // --------------------------------------------------
-// RIDER REGISTRATION
+// RIDER REGISTRATION - FIRESTORE
 // --------------------------------------------------
 
 @Composable
@@ -479,23 +379,34 @@ private fun RiderScreen(onBack: () -> Unit) {
     var licenseBack by remember { mutableStateOf(false) }
     var imageTarget by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
     var faceVerified by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    val auth = remember { FirebaseAuth.getInstance() }
+    val db = remember { FirebaseFirestore.getInstance() }
+
     var cameraGranted by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
                 PackageManager.PERMISSION_GRANTED
         )
     }
+
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         cameraGranted = granted
-        message = if (granted) "Camera permission granted. Start verification." else
+        message = if (granted) {
+            "Camera permission granted. Start verification."
+        } else {
             "Camera permission is required for face verification."
+        }
     }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+
+    val picker = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
         if (uri != null) {
             when (imageTarget) {
                 "CNIC_FRONT" -> cnicFront = true
@@ -503,7 +414,7 @@ private fun RiderScreen(onBack: () -> Unit) {
                 "LICENSE_FRONT" -> licenseFront = true
                 "LICENSE_BACK" -> licenseBack = true
             }
-            message = "Image selected on this device. Server upload is not connected yet."
+            message = "Image sirf is device par select hui hai; server upload abhi connected nahi."
         }
     }
 
@@ -515,10 +426,16 @@ private fun RiderScreen(onBack: () -> Unit) {
     PageColumn {
         Text("GullDrive", fontSize = 34.sp, color = GullPurple, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
+
         when (section) {
             "MENU" -> {
                 GullLogo()
-                Text("Rider Registration", fontSize = 26.sp, color = GullPurple, fontWeight = FontWeight.Bold)
+                Text(
+                    "Rider Registration",
+                    fontSize = 26.sp,
+                    color = GullPurple,
+                    fontWeight = FontWeight.Bold
+                )
                 Spacer(Modifier.height(20.dp))
                 RiderMenuButton("CNIC Registration") { section = "CNIC"; message = "" }
                 RiderMenuButton("Rider Registration") { section = "REGISTER"; message = "" }
@@ -526,101 +443,220 @@ private fun RiderScreen(onBack: () -> Unit) {
                 RiderMenuButton("Face Verification") { section = "FACE"; message = "" }
                 PurpleButton("Back to Main Screen", onBack)
             }
+
             "CNIC" -> {
                 Text("CNIC Registration", fontSize = 25.sp, fontWeight = FontWeight.Bold)
                 OutlinedTextField(
-                    cnic,
-                    { cnic = it.filter(Char::isDigit).take(13) },
+                    value = cnic,
+                    onValueChange = { cnic = it.filter(Char::isDigit).take(13) },
                     label = { Text("CNIC Number (13 digits)") },
                     modifier = Modifier.fillMaxWidth()
                 )
                 DocumentPickerButton("Select CNIC Front Image", cnicFront) {
-                    imageTarget = "CNIC_FRONT"; picker.launch("image/*")
+                    imageTarget = "CNIC_FRONT"
+                    picker.launch("image/*")
                 }
                 DocumentPickerButton("Select CNIC Back Image", cnicBack) {
-                    imageTarget = "CNIC_BACK"; picker.launch("image/*")
+                    imageTarget = "CNIC_BACK"
+                    picker.launch("image/*")
                 }
                 PurpleButton("Submit CNIC") {
                     message = when {
                         cnic.length != 13 -> "Please enter a valid 13 digit CNIC."
                         !cnicFront || !cnicBack -> "Please select both CNIC images."
-                        else -> "CNIC details entered. Backend upload is pending."
+                        else -> "CNIC number/images abhi server par save nahi hue. Secure upload required hai."
                     }
                 }
             }
+
             "REGISTER" -> {
                 Text("Rider Information", fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                OutlinedTextField(name, { name = it }, label = { Text("Full Name") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    name, { name = it },
+                    label = { Text("Full Name") },
+                    modifier = Modifier.fillMaxWidth()
+                )
                 OutlinedTextField(
                     phone,
                     { phone = it.filter(Char::isDigit).take(11) },
                     label = { Text("Mobile Number") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(address, { address = it }, label = { Text("Complete Address") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    address, { address = it },
+                    label = { Text("Complete Address") },
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Text("Select Vehicle", fontWeight = FontWeight.Bold, fontSize = 19.sp)
                 listOf("Bike", "Car", "Rickshaw", "Van").forEach {
-                    Row(Modifier.fillMaxWidth().clickable { vehicle = it }, verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.fillMaxWidth().clickable { vehicle = it },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         RadioButton(vehicle == it, { vehicle = it })
                         Text(it)
                     }
                 }
-                OutlinedTextField(vehicleNumber, { vehicleNumber = it }, label = { Text("Vehicle Registration Number") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    vehicleNumber, { vehicleNumber = it },
+                    label = { Text("Vehicle Registration Number") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
                 PurpleButton("Submit Rider Registration") {
-                    message = when {
-                        name.isBlank() -> "Please enter your name."
-                        phone.length != 11 || !phone.startsWith("03") -> "Enter a valid mobile number."
-                        address.isBlank() -> "Please enter your address."
-                        vehicleNumber.isBlank() -> "Please enter vehicle number."
-                        else -> "Rider details entered. Backend registration is pending."
+                    val uid = auth.currentUser?.uid
+                    when {
+                        uid.isNullOrBlank() -> {
+                            message = "Pehle mobile OTP se login karein."
+                        }
+                        name.isBlank() -> {
+                            message = "Please enter your name."
+                        }
+                        phone.length != 11 || !phone.startsWith("03") -> {
+                            message = "Enter a valid Pakistan mobile number."
+                        }
+                        address.isBlank() -> {
+                            message = "Please enter your address."
+                        }
+                        vehicleNumber.isBlank() -> {
+                            message = "Please enter vehicle number."
+                        }
+                        else -> {
+                            loading = true
+                            message = "Registration save ho rahi hai..."
+                            val riderRef = db.collection("riders").document(uid)
+
+                            riderRef.get()
+                                .addOnSuccessListener { snapshot ->
+                                    val riderData = hashMapOf<String, Any>(
+                                        "uid" to uid,
+                                        "name" to name.trim(),
+                                        "phone" to phone,
+                                        "address" to address.trim(),
+                                        "vehicleType" to vehicle,
+                                        "vehicleNumber" to vehicleNumber.trim(),
+                                        "updatedAt" to FieldValue.serverTimestamp()
+                                    )
+
+                                    if (!snapshot.exists()) {
+                                        riderData["approvalStatus"] = "pending"
+                                        riderData["createdAt"] = FieldValue.serverTimestamp()
+                                    }
+
+                                    riderRef.set(riderData, com.google.firebase.firestore.SetOptions.merge())
+                                        .addOnSuccessListener {
+                                            loading = false
+                                            message = if (snapshot.exists()) {
+                                                "Details update ho gayi hain. Approval status pehle jaisa hi rahega."
+                                            } else {
+                                                "Registration submit ho gayi. Aapka status PENDING hai. Admin approval ka intezar karein."
+                                            }
+                                        }
+                                        .addOnFailureListener { exception ->
+                                            loading = false
+                                            message = "Save failed: ${exception.localizedMessage ?: "Unknown error"}"
+                                        }
+                                }
+                                .addOnFailureListener { exception ->
+                                    loading = false
+                                    message = "Firebase error: ${exception.localizedMessage ?: "Unknown error"}"
+                                }
+                        }
                     }
                 }
+
+                if (loading) {
+                    Spacer(Modifier.height(10.dp))
+                    CircularProgressIndicator(color = GullPurple)
+                }
             }
+
             "LICENSE" -> {
-                Text("Driving License Registration", fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                OutlinedTextField(license, { license = it }, label = { Text("Driving License Number") }, modifier = Modifier.fillMaxWidth())
+                Text(
+                    "Driving License Registration",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+                OutlinedTextField(
+                    license, { license = it },
+                    label = { Text("Driving License Number") },
+                    modifier = Modifier.fillMaxWidth()
+                )
                 DocumentPickerButton("Select License Front Image", licenseFront) {
-                    imageTarget = "LICENSE_FRONT"; picker.launch("image/*")
+                    imageTarget = "LICENSE_FRONT"
+                    picker.launch("image/*")
                 }
                 DocumentPickerButton("Select License Back Image", licenseBack) {
-                    imageTarget = "LICENSE_BACK"; picker.launch("image/*")
+                    imageTarget = "LICENSE_BACK"
+                    picker.launch("image/*")
                 }
                 PurpleButton("Submit Driving License") {
                     message = when {
                         license.isBlank() -> "Please enter license number."
                         !licenseFront || !licenseBack -> "Please select both license images."
-                        else -> "License details entered. Backend upload is pending."
+                        else -> "License details/images abhi server par save nahi hue. Secure upload required hai."
                     }
                 }
             }
+
             "FACE" -> {
-                Text("Live Face Verification", fontSize = 25.sp, color = GullPurple, fontWeight = FontWeight.Bold)
+                Text(
+                    "Live Face Verification",
+                    fontSize = 25.sp,
+                    color = GullPurple,
+                    fontWeight = FontWeight.Bold
+                )
                 Spacer(Modifier.height(12.dp))
                 if (faceVerified) {
                     GullLogo()
-                    Text("Face Verification Successful!", fontSize = 22.sp, color = Color(0xFF188548), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                    Text("Live face detection and the requested movements were completed on this device.", textAlign = TextAlign.Center)
-                    Text("Admin approval and secure server verification are still pending.", color = Color.Gray, textAlign = TextAlign.Center)
+                    Text(
+                        "On-device face movement check completed.",
+                        fontSize = 20.sp,
+                        color = Color(0xFF188548),
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        "Yeh server identity verification nahi hai. Admin approval abhi bhi zaroori hai.",
+                        color = Color.Gray,
+                        textAlign = TextAlign.Center
+                    )
+                    PurpleButton("Back to Rider Menu") {
+                        section = "MENU"
+                        message = ""
+                    }
                 } else {
-                    Text("Please keep your face clearly visible in the camera.", textAlign = TextAlign.Center)
+                    Text(
+                        "Please keep your face clearly visible in the camera.",
+                        textAlign = TextAlign.Center
+                    )
                     Spacer(Modifier.height(12.dp))
                     if (!cameraGranted) {
                         GullLogo()
-                        PurpleButton("Allow Camera and Start") { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) }
+                        PurpleButton("Allow Camera and Start") {
+                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                        }
                     } else {
                         CameraFaceVerification(
                             onStatus = { message = it },
-                            onVerified = { faceVerified = true; message = "Face verification completed." }
+                            onVerified = {
+                                faceVerified = true
+                                message = "On-device face movement check completed."
+                            }
                         )
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text("Verification steps: Blink, turn left, then turn right.", color = GullPurple, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                }
-                if (faceVerified) {
-                    PurpleButton("Back to Rider Menu") { section = "MENU"; message = "" }
+                    Text(
+                        "Steps: Blink, turn left, then turn right.",
+                        color = GullPurple,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }
+
         if (message.isNotBlank() && section != "FACE") {
             Spacer(Modifier.height(12.dp))
             Text(message, color = GullPurple, textAlign = TextAlign.Center)
@@ -631,7 +667,10 @@ private fun RiderScreen(onBack: () -> Unit) {
         }
         if (section != "MENU" && !(section == "FACE" && faceVerified)) {
             Spacer(Modifier.height(18.dp))
-            PurpleButton("Back to Rider Menu") { section = "MENU"; message = "" }
+            PurpleButton("Back to Rider Menu") {
+                section = "MENU"
+                message = ""
+            }
         }
     }
 }
@@ -649,6 +688,7 @@ private class FaceLivenessTracker {
         val leftEye = face.leftEyeOpenProbability
         val rightEye = face.rightEyeOpenProbability
         val yaw = face.headEulerAngleY
+
         when (step) {
             0 -> {
                 if (leftEye != null && rightEye != null) {
@@ -687,7 +727,10 @@ private class FaceLivenessTracker {
 // --------------------------------------------------
 
 @Composable
-private fun CameraFaceVerification(onStatus: (String) -> Unit, onVerified: () -> Unit) {
+private fun CameraFaceVerification(
+    onStatus: (String) -> Unit,
+    onVerified: () -> Unit
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
@@ -713,40 +756,60 @@ private fun CameraFaceVerification(onStatus: (String) -> Unit, onVerified: () ->
         var provider: ProcessCameraProvider? = null
         var disposed = false
         val future = ProcessCameraProvider.getInstance(context)
+
         future.addListener({
             if (disposed) return@addListener
             try {
                 val cameraProvider = future.get()
                 provider = cameraProvider
+
                 val preview = Preview.Builder().build().also {
                     it.setSurfaceProvider(previewView.surfaceProvider)
                 }
+
                 val analysis = ImageAnalysis.Builder()
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
+
                 analysis.setAnalyzer(executor) { imageProxy ->
                     val mediaImage = imageProxy.image
                     if (mediaImage == null) {
                         imageProxy.close()
                         return@setAnalyzer
                     }
-                    val inputImage = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+
+                    val inputImage = InputImage.fromMediaImage(
+                        mediaImage,
+                        imageProxy.imageInfo.rotationDegrees
+                    )
+
                     detector.process(inputImage)
                         .addOnSuccessListener { faces ->
                             if (completed.get()) return@addOnSuccessListener
                             when {
-                                faces.isEmpty() -> onStatus("Face not detected. Look at the camera.")
-                                faces.size > 1 -> onStatus("Only one person should be visible.")
+                                faces.isEmpty() ->
+                                    onStatus("Face not detected. Look at the camera.")
+                                faces.size > 1 ->
+                                    onStatus("Only one person should be visible.")
                                 else -> {
                                     val status = tracker.process(faces[0])
                                     onStatus(status)
-                                    if (tracker.isComplete() && completed.compareAndSet(false, true)) onVerified()
+                                    if (tracker.isComplete() &&
+                                        completed.compareAndSet(false, true)
+                                    ) {
+                                        onVerified()
+                                    }
                                 }
                             }
                         }
-                        .addOnFailureListener { onStatus("Face detection failed. Please try again.") }
-                        .addOnCompleteListener { imageProxy.close() }
+                        .addOnFailureListener {
+                            onStatus("Face detection failed. Please try again.")
+                        }
+                        .addOnCompleteListener {
+                            imageProxy.close()
+                        }
                 }
+
                 cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(
                     lifecycleOwner,
@@ -768,10 +831,21 @@ private fun CameraFaceVerification(onStatus: (String) -> Unit, onVerified: () ->
         }
     }
 
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        AndroidView(factory = { previewView }, modifier = Modifier.fillMaxWidth().height(350.dp))
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        AndroidView(
+            factory = { previewView },
+            modifier = Modifier.fillMaxWidth().height(350.dp)
+        )
         Spacer(Modifier.height(12.dp))
-        Text("Keep your face inside the camera view.", color = GullPurple, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(
+            "Keep your face inside the camera view.",
+            color = GullPurple,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -782,20 +856,35 @@ private fun CameraFaceVerification(onStatus: (String) -> Unit, onVerified: () ->
 @Composable
 private fun RiderMenuButton(title: String, onClick: () -> Unit) {
     Card(
-        Modifier.fillMaxWidth().padding(vertical = 7.dp).clickable { onClick() },
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 7.dp)
+            .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = GullPurple, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Row(
+            Modifier.fillMaxWidth().padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                title,
+                color = GullPurple,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
             Text("›", color = GullPurple, fontSize = 28.sp)
         }
     }
 }
 
 @Composable
-private fun DocumentPickerButton(title: String, selected: Boolean, onClick: () -> Unit) {
+private fun DocumentPickerButton(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
     PurpleButton(if (selected) "$title ✓" else title, onClick)
 }
 
@@ -818,33 +907,55 @@ private fun ServiceScreen(
     onBack: () -> Unit
 ) {
     var error by remember { mutableStateOf("") }
+
     PageColumn {
         Text("GullDrive", fontSize = 34.sp, color = GullPurple, fontWeight = FontWeight.Bold)
         Text(service, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        OutlinedTextField(pickup, onPickupChange, label = { Text("Pickup Location") }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(destination, onDestinationChange, label = { Text("Destination / Delivery Address") }, modifier = Modifier.fillMaxWidth())
+
+        OutlinedTextField(
+            pickup, onPickupChange,
+            label = { Text("Pickup Location") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            destination, onDestinationChange,
+            label = { Text("Destination / Delivery Address") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
         if (service == "Passenger Ride") {
             Text("Select Vehicle", fontWeight = FontWeight.Bold)
             listOf("Bike", "Car", "Rickshaw", "Van").forEach {
-                Row(Modifier.fillMaxWidth().clickable { onVehicleChange(it) }, verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { onVehicleChange(it) },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     RadioButton(vehicle == it, { onVehicleChange(it) })
                     Text(it)
                 }
             }
+
             Text("Select Fare Option", fontWeight = FontWeight.Bold)
             listOf("Fixed Fare", "Negotiate Fare").forEach {
-                Row(Modifier.fillMaxWidth().clickable { onFareChange(it) }, verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { onFareChange(it) },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     RadioButton(fare == it, { onFareChange(it) })
                     Text(it)
                 }
             }
         }
+
         PurpleButton("Continue") {
-            if (pickup.isBlank() || destination.isBlank()) error = "Please enter both locations." else {
+            if (pickup.isBlank() || destination.isBlank()) {
+                error = "Please enter both locations."
+            } else {
                 error = ""
                 onContinue()
             }
         }
+
         if (error.isNotBlank()) Text(error, color = Color.Red)
         PurpleButton("Back to Services", onBack)
     }
@@ -861,7 +972,12 @@ private fun BookingScreen(
 ) {
     PageColumn {
         GullLogo()
-        Text("Booking Details", fontSize = 27.sp, color = GullPurple, fontWeight = FontWeight.Bold)
+        Text(
+            "Booking Details",
+            fontSize = 27.sp,
+            color = GullPurple,
+            fontWeight = FontWeight.Bold
+        )
         BookingDetail("Service", service)
         BookingDetail("Pickup", pickup)
         BookingDetail("Destination", destination)
@@ -869,14 +985,20 @@ private fun BookingScreen(
             BookingDetail("Vehicle", vehicle)
             BookingDetail("Fare Option", fare)
         }
-        Text("Actual booking and rider matching will be connected with the backend.", textAlign = TextAlign.Center)
+        Text(
+            "Actual booking and rider matching will be connected with the backend.",
+            textAlign = TextAlign.Center
+        )
         PurpleButton("Back to Edit Details", onBack)
     }
 }
 
 @Composable
 private fun BookingDetail(label: String, value: String) {
-    Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
         Column(Modifier.padding(16.dp)) {
             Text(label, color = Color.Gray, fontSize = 13.sp)
             Text(value, color = GullPurple, fontWeight = FontWeight.Bold, fontSize = 17.sp)
@@ -887,12 +1009,21 @@ private fun BookingDetail(label: String, value: String) {
 @Composable
 private fun ServiceCard(title: String, onClick: () -> Unit) {
     Card(
-        Modifier.fillMaxWidth().padding(vertical = 7.dp).clickable { onClick() },
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 7.dp)
+            .clickable { onClick() },
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Box(Modifier.fillMaxWidth().height(82.dp).padding(horizontal = 22.dp), contentAlignment = Alignment.CenterStart) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(82.dp)
+                .padding(horizontal = 22.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
             Text(title, color = GullPurple, fontWeight = FontWeight.Bold, fontSize = 19.sp)
         }
     }
@@ -902,9 +1033,15 @@ private fun ServiceCard(title: String, onClick: () -> Unit) {
 private fun PurpleButton(text: String, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp).height(58.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 7.dp)
+            .height(58.dp),
         shape = RoundedCornerShape(40.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = GullPurple, contentColor = Color.White)
+        colors = ButtonDefaults.buttonColors(
+            containerColor = GullPurple,
+            contentColor = Color.White
+        )
     ) {
         Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
     }
